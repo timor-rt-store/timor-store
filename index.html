@@ -9,6 +9,9 @@ main{max-width:640px;margin:0 auto;padding:12px}
 .card img{width:64px;height:64px;border-radius:12px;background:#1A1200;object-fit:cover}
 .card h2{margin:0 0 4px;color:#F6D86B;font-size:17px}.card p{margin:4px 0;font-size:13px}
 a.btn{display:inline-block;margin-top:6px;padding:8px 18px;border-radius:8px;background:#D4AF37;color:#1A1200;font-weight:700;text-decoration:none}
+h3.soon{margin:22px 0 4px;color:#D4AF37;font-size:16px;border-top:1px solid #8A6A12;padding-top:14px}
+.card.soon{opacity:.65;background:#100D08}
+.badge{display:inline-block;margin-top:6px;padding:3px 12px;border:1px solid #D4AF37;border-radius:20px;color:#D4AF37;font-size:12px;font-weight:700}
 a.off{background:#8A6A12;opacity:.6;pointer-events:none}
 </style></head><body>
 <header>متجر تيمور<br><small>المطور تيمور 👑</small></header>
@@ -26,5 +29,18 @@ fetch('index.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   const b=document.createElement('a');b.className='btn'+(a.url?'':' off');b.textContent=a.url?'تحميل':'قريباً';if(a.url)b.href=a.url;
   t.append(h,p,v,b);c.append(i,t);m.append(c);
  });
+ const soon=Array.isArray(d.comingSoon)?d.comingSoon:[];
+ if(soon.length){
+  const s3=document.createElement('h3');s3.className='soon';s3.textContent='قريبًا';m.append(s3);
+  soon.forEach(a=>{
+   const c=document.createElement('div');c.className='card soon';
+   const i=document.createElement('img');i.src=a.icon||'';i.alt='';i.onerror=()=>{i.style.visibility='hidden'};
+   const t=document.createElement('div');
+   const h=document.createElement('h2');h.textContent=a.name||'';
+   const p=document.createElement('p');p.textContent=a.desc||'';
+   const b=document.createElement('span');b.className='badge';b.textContent=a.status||'قريبًا';
+   t.append(h,p,b);c.append(i,t);m.append(c);
+  });
+ }
 }).catch(()=>{document.getElementById('list').textContent='مش قادرين نحمّل القائمة'});
 </script></body></html>
