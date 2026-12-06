@@ -63,6 +63,18 @@
       "updated": "2026-12-06"
     },
     {
+      "name": "برنامج زخرفة RT",
+      "package": "com.my.newproject9",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 12683688,
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-zrt.png",
+      "url": "https://github.com/timor-rt-store/timor-store/releases/download/apps/zrt.apk",
+      "desc": "زخرفة الأسماء والنصوص بأشكال مختلفة",
+      "changelog": "",
+      "updated": "2026-12-06"
+    },
+    {
       "name": "رسومات تيمور",
       "package": "",
       "versionName": "1.0",
