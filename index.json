@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "updated": "2026-12-06",
+  "apps": [
+    {
+      "name": "ناسخ عمك تيمور",
+      "package": "com.dualspacepro.multispace",
+      "versionName": "1.0.5",
+      "versionCode": 7,
+      "size": 77968782,
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-nasekh.png",
+      "url": "https://github.com/timor-rt-store/timor-store/releases/download/apps/nasekh.apk",
+      "desc": "ناسخ خاص بتيم TM RT",
+      "changelog": "",
+      "updated": "2026-12-06"
+    },
+    {
+      "name": "برنامج شروحات تيمور",
+      "package": "com.my.newproject8",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 57100159,
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-shoruh.png",
+      "url": "https://github.com/timor-rt-store/timor-store/releases/download/apps/shoruh.apk",
+      "desc": "شروحات كار باركينج وكل اللي يخصه",
+      "changelog": "",
+      "updated": "2026-12-06"
+    },
+    {
+      "name": "برنامج زخرفة التيم RT",
+      "package": "",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 0,
+      "icon": "zakhrafa-team.png",
+      "url": "",
+      "desc": "يزخرف اسمك ويقولك شروط التيم",
+      "changelog": "",
+      "updated": "2026-12-06"
+    },
+    {
+      "name": "عاكس RT",
+      "package": "com.my.newproject13",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 6501965,
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-aakes.png",
+      "url": "https://github.com/timor-rt-store/timor-store/releases/download/apps/aakes.apk",
+      "desc": "عكس وتعديل الصور",
+      "changelog": "",
+      "updated": "2026-12-06"
+    },
+    {
+      "name": "زخرفة تيمور RT",
+      "package": "com.my.newproject23",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 15240675,
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-zakhrafa.png",
+      "url": "https://github.com/timor-rt-store/timor-store/releases/download/apps/zakhrafa.apk",
+      "desc": "زخرفة النصوص والأسماء",
+      "changelog": "",
+      "updated": "2026-12-06"
+    },
+    {
+      "name": "رسومات تيمور",
+      "package": "",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 0,
+      "icon": "rasamat.png",
+      "url": "",
+      "desc": "رسومات تيمور",
+      "changelog": "",
+      "updated": "2026-12-06"
+    }
+  ]
+}
