@@ -87,5 +87,48 @@
       "updated": "2026-12-06"
     }
   ],
-  "comingSoon": []
+  "comingSoon": [
+    {
+      "name": "ايدت تيمور",
+      "desc": "تعديل صور وفيديو بأدوات جاهزة",
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-edit.png",
+      "status": "تحت التطوير"
+    },
+    {
+      "name": "مزيل خلفيات تيمور",
+      "desc": "شيل خلفية أي صورة في ثانية",
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-bgremove.png",
+      "status": "تحت التطوير"
+    },
+    {
+      "name": "كلار تيمور",
+      "desc": "ألوان وتأثيرات على صورك",
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-color.png",
+      "status": "تحت التطوير"
+    },
+    {
+      "name": "فولتنج تيمور",
+      "desc": "صورة عايمة على الشاشة وقت اللعب",
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-floating.png",
+      "status": "تحت التطوير"
+    },
+    {
+      "name": "TAYMOUR AI",
+      "desc": "مساعد ذكاء اصطناعي بيسأل ويجاوب",
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-ai.png",
+      "status": "تحت التطوير"
+    },
+    {
+      "name": "أبو النكات RT",
+      "desc": "نكت وضحك ومواقف كوميدية",
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-nokat.png",
+      "status": "تحت التطوير"
+    },
+    {
+      "name": "ميكروباصي RT",
+      "desc": "لعبة الميكروباص المصري",
+      "icon": "https://github.com/timor-rt-store/timor-store/releases/download/apps/icon-microbus.png",
+      "status": "تحت التطوير"
+    }
+  ]
 }
