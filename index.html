@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>متجر تيمور</title>
+<style>
+body{margin:0;background:#0D0B08;color:#B8A878;font-family:system-ui,sans-serif}
+header{background:linear-gradient(135deg,#F6D86B,#D4AF37,#8A6A12);color:#1A1200;text-align:center;padding:28px 12px;font-weight:700;font-size:22px}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{display:flex;gap:12px;background:#14110B;border:1px solid #8A6A12;border-radius:12px;padding:12px;margin:12px 0}
+.card img{width:64px;height:64px;border-radius:12px;background:#1A1200;object-fit:cover}
+.card h2{margin:0 0 4px;color:#F6D86B;font-size:17px}.card p{margin:4px 0;font-size:13px}
+a.btn{display:inline-block;margin-top:6px;padding:8px 18px;border-radius:8px;background:#D4AF37;color:#1A1200;font-weight:700;text-decoration:none}
+a.off{background:#8A6A12;opacity:.6;pointer-events:none}
+</style></head><body>
+<header>متجر تيمور<br><small>المطور تيمور 👑</small></header>
+<main id="list">بنجهز القائمة…</main>
+<script>
+fetch('index.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+ const m=document.getElementById('list');m.textContent='';
+ d.apps.forEach(a=>{
+  const c=document.createElement('div');c.className='card';
+  const i=document.createElement('img');i.src=a.icon||'';i.alt='';i.onerror=()=>{i.style.visibility='hidden'};
+  const t=document.createElement('div');
+  const h=document.createElement('h2');h.textContent=a.name;
+  const p=document.createElement('p');p.textContent=a.desc;
+  const v=document.createElement('p');v.textContent='إصدار '+a.versionName+(a.updated?' · '+a.updated:'');
+  const b=document.createElement('a');b.className='btn'+(a.url?'':' off');b.textContent=a.url?'تحميل':'قريباً';if(a.url)b.href=a.url;
+  t.append(h,p,v,b);c.append(i,t);m.append(c);
+ });
+}).catch(()=>{document.getElementById('list').textContent='مش قادرين نحمّل القائمة'});
+</script></body></html>
