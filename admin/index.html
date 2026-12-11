@@ -157,7 +157,8 @@
 
       <label for="fApk">ملف البرنامج (APK)</label>
       <input type="file" id="fApk" class="file">
-      <p class="hint" id="apkHint">دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٣٥ ميجا.</p>
+      <p class="hint" id="apkHint">دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٥٠٠ ميجا.</p>
+      <p class="warn hidden" id="bigWarn">الملف كبير (أكتر من ٢٠٠ ميجا). ارفعه على واي فاي وسيبه شغال — ممكن ياخد كام دقيقة. لو قفلت الصفحة الرفع هيقف.</p>
 
       <label for="fChange">الجديد في الإصدار (اختياري)</label>
       <input type="text" id="fChange" placeholder="مثال: صلّحت الألوان وزدت زخرفات">
@@ -208,7 +209,7 @@ var OWNER='timor-rt-store', REPO='timor-store', BRANCH='main';
 var API='https://api.github.com';
 var SITE='https://timor-rt-store.github.io/timor-store/';
 var FILES=SITE+'apps/';
-var MAX_APK=35*1024*1024, MAX_ICON=2*1024*1024;
+var MAX_APK=500*1024*1024, MAX_ICON=2*1024*1024, CHUNK=40*1024*1024;
 var K_TOKEN='timorAdmin.token', K_PASS='timorAdmin.pass', K_OPEN='timorAdmin.open';
 var DEFAULT_PASS='12345';
 var status='جاهز';
@@ -269,7 +270,7 @@ function errMsg(status,data){
   if(status===404) return 'مش لاقي الريبو timor-store. اتأكد إن التوكن متاح له الريبو ده.';
   if(status===409) return 'حد عدّل القايمة في نفس اللحظة. دوس ارفع تاني.';
   if(status===413||status===422){
-    if(/too large/i.test(m)) return 'الملف كبير على الرفع من الموبايل. الحد ٣٥ ميجا للبرنامج و٢ ميجا للصورة.';
+    if(/too large/i.test(m)) return 'جيتهاب رفض جزء من الرفع. جرب تاني، ولو كرر بلّغني.';
     if(/already exists/i.test(m)) return 'في ملف بنفس الاسم موجود. غيّر اسم البرنامج وجرب تاني.';
     return 'جيتهاب رفض الملف: '+(m||'سبب غير معروف')+'.';
   }
@@ -386,7 +387,7 @@ function latin1(u8){
 }
 function checkApk(file){
   if(!/\.apk$/i.test(file.name)) return Promise.reject(new Error('الملف اللي اختارته مش APK. اختار ملف بينتهي بـ .apk.'));
-  if(file.size>MAX_APK) return Promise.reject(new Error('الملف '+mb(file.size)+' — أكبر من الحد ٣٥ ميجا اللي ينفع يترفع من الموبايل.'));
+  if(file.size>MAX_APK) return Promise.reject(new Error('الملف '+mb(file.size)+' — أكبر من الحد ٥٠٠ ميجا.'));
   if(file.size<10*1024) return Promise.reject(new Error('الملف صغير أوي، مش ممكن يكون برنامج.'));
   return Promise.all([
     file.slice(0,4*1024*1024).arrayBuffer(),
@@ -456,6 +457,58 @@ function formErr(msg){
   e.textContent=msg;e.style.display='block';
 }
 
+/* ---------- big file upload: chunks -> Actions -> release asset ---------- */
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+async function deletePath(path){
+  try{
+    var g=await api('/repos/'+OWNER+'/'+REPO+'/contents/'+path);
+    if(g.ok&&g.data&&g.data.sha){
+      await api('/repos/'+OWNER+'/'+REPO+'/contents/'+path,{method:'DELETE',
+        body:{message:'Clean up a failed upload',sha:g.data.sha,branch:BRANCH}});
+    }
+  }catch(e){}
+}
+async function waitForAsset(asset,size){
+  var deadline=Date.now()+25*60*1000;
+  while(Date.now()<deadline){
+    var r=await api('/repos/'+OWNER+'/'+REPO+'/releases/tags/apps');
+    if(r.ok&&r.data&&r.data.assets){
+      for(var i=0;i<r.data.assets.length;i++){
+        var a=r.data.assets[i];
+        if(a.name===asset&&a.size===size)return a.browser_download_url;
+      }
+    }
+    txt($('stat'),'بنستنى جيتهاب يجمّع الملف… ('+mb(size)+')');
+    await sleep(6000);
+  }
+  throw new Error('الملف اترفع لجيتهاب بس التجهيز خد وقت طويل. استنى دقيقة وشوف المتجر، ولو مش ظهر ارفعه تاني.');
+}
+async function uploadLargeApk(file,asset,onProg){
+  var job=Date.now()+'-'+Math.random().toString(36).slice(2,8);
+  var dir='inbox/'+job+'/';
+  var total=Math.ceil(file.size/CHUNK);
+  var done=[];
+  try{
+    for(var i=0;i<total;i++){
+      var a=i*CHUNK,b=Math.min(file.size,a+CHUNK);
+      var b64=await fileToB64(file.slice(a,b));
+      onProg(i/total,'بنرفع جزء '+(i+1)+' من '+total+'…');
+      await putFile(dir+'p'+i,b64,'Part '+(i+1)+'/'+total+' for '+asset,null,(function(idx){
+        return function(p){onProg((idx+p)/total,'بنرفع جزء '+(idx+1)+' من '+total+'…');};
+      })(i));
+      done.push(dir+'p'+i);
+    }
+    onProg(1,'بنقول لجيتهاب يجمّع الملف…');
+    var meta={asset:asset,size:file.size,parts:total,tag:'apps'};
+    await putFile(dir+'job.json',utf8ToB64(JSON.stringify(meta)),'Queue '+asset,null,null);
+    return await waitForAsset(asset,file.size);
+  }catch(err){
+    for(var j=0;j<done.length;j++){await deletePath(done[j]);}
+    await deletePath(dir+'job.json');
+    throw err;
+  }
+}
+
 /* ---------- save ---------- */
 function save(){
   var btn=$('saveBtn');
@@ -510,11 +563,9 @@ function save(){
         var isha=await existingSha('apps/'+iconName);
         await putFile('apps/'+iconName,ib,'Upload icon for '+name,isha,function(p){prog(0.2+p*0.15,'بنرفع الصورة…');});
       }
+      var apkUrl='';
       if(apk){
-        var ab=await fileToB64(apk);
-        prog(0.4,'بنرفع ملف البرنامج…');
-        var asha=await existingSha('apps/'+apkName);
-        await putFile('apps/'+apkName,ab,'Upload '+name+' '+ver,asha,function(p){prog(0.4+p*0.55,'بنرفع ملف البرنامج…');});
+        apkUrl=await uploadLargeApk(apk,apkName,function(p,label){prog(0.4+p*0.5,label);});
       }
 
       prog(0.97,'بنحدّث القايمة…');
@@ -525,7 +576,7 @@ function save(){
         versionCode:code,
         size:apk?apk.size:0,
         icon:icon?(FILES+iconName):'',
-        url:apk?(FILES+apkName):'',
+        url:apkUrl,
         desc:desc,
         changelog:change||'',
         updated:today(),
@@ -583,7 +634,8 @@ function resetForm(){
   $('fPkg').value='';$('fChange').value='';
   $('fIcon').value='';$('fApk').value='';
   $('fIcon').classList.remove('picked');$('fApk').classList.remove('picked');
-  txt($('apkHint'),'دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٣٥ ميجا.');
+  txt($('apkHint'),'دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٥٠٠ ميجا.');
+  show($('bigWarn'),false);
   setStatus('جاهز');
   formErr('');
 }
@@ -648,7 +700,8 @@ $('fIcon').addEventListener('change',function(){
 $('fApk').addEventListener('change',function(){
   var f=this.files[0];
   this.classList.toggle('picked',!!f);
-  txt($('apkHint'),f?('اختارت: '+f.name+' — '+mb(f.size)):'دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٣٥ ميجا.');
+  txt($('apkHint'),f?('اختارت: '+f.name+' — '+mb(f.size)):'دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٥٠٠ ميجا.');
+  show($('bigWarn'),!!(f&&f.size>200*1024*1024));
 });
 $('saveBtn').addEventListener('click',save);
 $('againBtn').addEventListener('click',function(){
