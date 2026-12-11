@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-06",
+  "updated": "2026-12-11",
   "apps": [
     {
       "name": "زخرفة تيمور 𝐑𝐓",
@@ -85,6 +85,19 @@
       "desc": "رسومات تيمور",
       "changelog": "",
       "updated": "2026-12-06"
+    },
+    {
+      "name": "تجربة الحذف",
+      "package": "",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 16311,
+      "icon": "https://timor-rt-store.github.io/timor-store/apps/icon-app-mxijqpgq.png",
+      "url": "https://timor-rt-store.github.io/timor-store/apps/app-mxijqpgq.apk",
+      "desc": "برنامج تجربة بيتشال بعد الاختبار",
+      "changelog": "",
+      "updated": "2026-12-11",
+      "status": "جاهز"
     }
   ],
   "comingSoon": [
