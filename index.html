@@ -27,7 +27,9 @@ fetch('index.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
   const p=document.createElement('p');p.textContent=a.desc;
   const v=document.createElement('p');v.textContent='إصدار '+a.versionName+(a.updated?' · '+a.updated:'');
   const b=document.createElement('a');b.className='btn'+(a.url?'':' off');b.textContent=a.url?'تحميل':'قريباً';if(a.url)b.href=a.url;
-  t.append(h,p,v,b);c.append(i,t);m.append(c);
+  const st=a.status||'جاهز';
+  if(st!=='جاهز'){const sb=document.createElement('span');sb.className='badge';sb.textContent=st;t.append(h,sb,p,v,b);}else{t.append(h,p,v,b);}
+  c.append(i,t);m.append(c);
  });
  const soon=Array.isArray(d.comingSoon)?d.comingSoon:[];
  if(soon.length){

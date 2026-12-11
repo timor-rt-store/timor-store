@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0f12">
+<title>رفع برنامج — متجر تيمور</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: #0d0f12; color: #f2f4f7;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { padding: 20px 16px 4px; }
+  h1 { margin: 0 0 6px; font-size: 20px; font-weight: 700; }
+  .sub { margin: 0; font-size: 12.5px; color: #8b95a5; line-height: 1.6; }
+  main { padding: 10px 12px 40px; }
+  .card { background: #171b21; border: 1px solid #232a33; border-radius: 16px;
+          padding: 14px; margin: 10px 0; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: #f2f4f7; }
+  label { display: block; font-size: 13px; color: #aab4c2; margin: 12px 0 6px; font-weight: 600; }
+  input[type=text], input[type=password], input[type=number], textarea {
+    width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #2b3441;
+    background: #10141a; color: #f2f4f7; font-size: 15px; font-family: inherit; }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: #2b6ef5; }
+  .hint { font-size: 11.5px; color: #6b7583; margin: 6px 2px 0; line-height: 1.6; }
+  .btn { display: block; width: 100%; padding: 14px; border: 0; border-radius: 13px;
+         background: #2b6ef5; color: #fff; font-size: 15px; font-weight: 700;
+         font-family: inherit; margin-top: 14px; }
+  .btn:active { background: #1f5bd6; }
+  .btn:disabled { background: #2b3441; color: #8b95a5; }
+  .btn.ghost { background: #10141a; color: #cfd6e0; border: 1px solid #2b3441; font-weight: 600; }
+  .btn.small { display: inline-block; width: auto; padding: 9px 14px; font-size: 13px;
+               border-radius: 10px; margin: 8px 0 0; }
+  .row { display: flex; gap: 8px; }
+  .row > div { flex: 1; }
+  .seg { display: flex; gap: 8px; margin-top: 2px; }
+  .seg button { flex: 1; padding: 12px 8px; border-radius: 12px; font-size: 14px;
+                font-family: inherit; font-weight: 700; background: #10141a;
+                color: #aab4c2; border: 1px solid #2b3441; }
+  .seg button.on { background: #16305e; border-color: #2b6ef5; color: #fff; }
+  .file { display: block; width: 100%; padding: 12px; border-radius: 12px;
+          border: 1px dashed #2b3441; background: #10141a; color: #aab4c2; font-size: 13px;
+          font-family: inherit; }
+  .file.picked { border-color: #2b6ef5; color: #f2f4f7; border-style: solid; }
+  .warn { background: #2a1c12; border: 1px solid #6b4a1f; color: #e8c48a;
+          border-radius: 12px; padding: 12px; font-size: 12.5px; line-height: 1.7; }
+  .ok { background: #10241a; border: 1px solid #1f6b3f; color: #9fe0b8; }
+  .bad { background: #2a1414; border: 1px solid #6b1f1f; color: #f0a5a5; }
+  .err { margin-top: 12px; font-size: 13px; line-height: 1.7; border-radius: 12px; padding: 12px;
+         background: #2a1414; border: 1px solid #6b1f1f; color: #f0a5a5; display: none; }
+  .prog { height: 8px; background: #10141a; border-radius: 6px; overflow: hidden; margin-top: 14px;
+          border: 1px solid #232a33; display: none; }
+  .prog i { display: block; height: 100%; width: 0; background: #2b6ef5; transition: width .2s; }
+  .stat { font-size: 12.5px; color: #8b95a5; margin-top: 8px; display: none; }
+  .item { display: flex; align-items: center; gap: 10px; padding: 11px 12px; margin: 8px 0;
+          border-radius: 13px; background: #10141a; border: 1px solid #232a33; }
+  .item .nm { flex: 1; font-size: 14px; font-weight: 600; }
+  .item .tag { font-size: 11px; padding: 4px 9px; border-radius: 20px; border: 1px solid #2b3441;
+               color: #8b95a5; white-space: nowrap; }
+  .item .tag.dev { border-color: #6b4a1f; color: #e8c48a; }
+  .item a { font-size: 12.5px; color: #7fb0ff; text-decoration: none; white-space: nowrap; }
+  details { margin-top: 10px; }
+  summary { font-size: 13px; color: #7fb0ff; cursor: pointer; padding: 4px 0; }
+  ol { padding-inline-start: 20px; margin: 8px 0 0; font-size: 12.5px; color: #aab4c2; line-height: 1.9; }
+  ol li { margin-bottom: 4px; }
+  code { background: #10141a; border: 1px solid #232a33; border-radius: 6px;
+         padding: 1px 6px; font-size: 12px; direction: ltr; display: inline-block; color: #cfd6e0; }
+  footer { padding: 4px 16px 34px; color: #5d6674; font-size: 11px; text-align: center; line-height: 1.8; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>رفع برنامج للمتجر</h1>
+  <p class="sub">متجر تيمور — المطور تيمور 👑 &nbsp;·&nbsp; <a href="../" style="color:#7fb0ff;text-decoration:none">افتح المتجر</a></p>
+</header>
+
+<main>
+  <!-- ===== gate ===== -->
+  <section id="gate">
+    <div class="card">
+      <h2>الباسورد</h2>
+      <input type="password" id="gatePass" inputmode="numeric" autocomplete="current-password" placeholder="اكتب الباسورد">
+      <div class="err" id="gateErr">الباسورد غلط.</div>
+      <button class="btn" id="gateBtn">دخول</button>
+      <p class="hint">الباسورد ده ساتر بس، مش حماية. اللي بيحمي الصفحة فعلاً هو توكن جيتهاب اللي على موبايلك لوحده — من غيره محدش يقدر يرفع حاجة.</p>
+    </div>
+  </section>
+
+  <!-- ===== app ===== -->
+  <section id="app" class="hidden">
+
+    <!-- token -->
+    <div class="card" id="tokenNone">
+      <h2>توكن جيتهاب</h2>
+      <p class="hint" style="margin-top:0">الصفحة بترفع الملفات على حسابك في جيتهاب على طول، فمحتاجة توكن بتعمله انت مرة واحدة. التوكن بيتخزن في المتصفح بتاعك انت بس — مش في الموقع، ومش بيوصل لحد.</p>
+      <details>
+        <summary>إزاي تعمل التوكن (خطوة خطوة)</summary>
+        <ol>
+          <li>من المتصفح على الموبايل افتح <code>github.com/settings/personal-access-tokens/new</code> — لو طلب تسجيل دخول، دخّل بحساب <code>timor-rt-store</code>.</li>
+          <li>في خانة <b>Token name</b> اكتب <code>timor-store-admin</code>.</li>
+          <li><b>Expiration</b>: اختار <b>90 days</b>.</li>
+          <li><b>Repository access</b>: اختار <b>Only select repositories</b> وبعدين اختار <b>timor-store</b> بس.</li>
+          <li>انزل لـ <b>Permissions</b> ← <b>Repository permissions</b> ← <b>Contents</b> ← اختار <b>Read and write</b>. سيب كل الباقي زي ما هو.</li>
+          <li>انزل تحت واضغط <b>Generate token</b>، وانسخ التوكن اللي بيبدأ بـ <code>github_pat_</code>.</li>
+          <li>ارجع هنا، الصقه في الخانة اللي تحت، واضغط <b>احفظ التوكن</b>.</li>
+        </ol>
+        <p class="hint">التوكن بيقعد على الموبايل ده بس. لو مسحته أو انتهت مدته، اعمل واحد جديد بنفس الخطوات. لو حد فتح الصفحة من موبايل تاني، مش هيلاقي توكن ومش هيقدر يرفع.</p>
+      </details>
+      <label for="tokenInput">التوكن</label>
+      <input type="text" id="tokenInput" placeholder="github_pat_..." autocomplete="off" spellcheck="false" dir="ltr">
+      <div class="err" id="tokenErr"></div>
+      <button class="btn" id="tokenSave">احفظ التوكن</button>
+    </div>
+
+    <div class="card hidden" id="tokenYes">
+      <h2>توكن جيتهاب</h2>
+      <p class="hint ok" style="margin-top:0;padding:10px;border-radius:10px" id="tokenWho">التوكن محفوظ على الموبايل ✓</p>
+      <button class="btn ghost small" id="tokenClear">امسح التوكن من الموبايل</button>
+      <button class="btn ghost small" id="tokenChange">اغيّر التوكن</button>
+    </div>
+
+    <!-- form -->
+    <div class="card" id="formCard">
+      <h2>برنامج جديد</h2>
+
+      <label for="fName">اسم البرنامج</label>
+      <input type="text" id="fName" placeholder="مثال: زخرفة تيمور 𝐑𝐓">
+
+      <label for="fDesc">الوصف</label>
+      <textarea id="fDesc" placeholder="سطر أو اتنين يقولوا البرنامج بيعمل ايه"></textarea>
+
+      <div class="row">
+        <div>
+          <label for="fVer">الإصدار</label>
+          <input type="text" id="fVer" value="1.0" dir="ltr">
+        </div>
+        <div>
+          <label for="fCode">رقم الإصدار</label>
+          <input type="number" id="fCode" value="1" min="1" step="1" dir="ltr">
+        </div>
+      </div>
+
+      <label for="fPkg">اسم الباكدج (اختياري)</label>
+      <input type="text" id="fPkg" placeholder="com.my.newproject" dir="ltr" spellcheck="false">
+      <p class="hint">لو سايبه فاضي، المتجر هيعتبره برنامج جديد مش متسطب، ويوريك زرار تحميل.</p>
+
+      <label>الحالة</label>
+      <div class="seg" id="seg">
+        <button type="button" data-status="جاهز" class="on">جاهز</button>
+        <button type="button" data-status="تحت التطوير">تحت التطوير</button>
+      </div>
+
+      <label for="fIcon">صورة البرنامج (الأيقونة)</label>
+      <input type="file" id="fIcon" class="file" accept="image/*">
+      <p class="hint">صورة صغيرة، أقل من ٢ ميجا (PNG أو JPG).</p>
+
+      <label for="fApk">ملف البرنامج (APK)</label>
+      <input type="file" id="fApk" class="file">
+      <p class="hint" id="apkHint">دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٣٥ ميجا.</p>
+
+      <label for="fChange">الجديد في الإصدار (اختياري)</label>
+      <input type="text" id="fChange" placeholder="مثال: صلّحت الألوان وزدت زخرفات">
+
+      <div class="prog" id="prog"><i></i></div>
+      <p class="stat" id="stat"></p>
+      <div class="err" id="formErr"></div>
+      <button class="btn" id="saveBtn">ارفع البرنامج</button>
+    </div>
+
+    <!-- result -->
+    <div class="card hidden" id="resultCard">
+      <h2 id="resTitle">تم ✓</h2>
+      <div class="item" id="resItem"></div>
+      <p class="hint" id="resNote">الموقع بياخد لحد دقيقة عشان يحدّث لوحده. بعدها البرنامج هيبان في المتجر وفي التطبيق.</p>
+      <button class="btn ghost small" id="againBtn">ارفع برنامج تاني</button>
+    </div>
+
+    <!-- list -->
+    <div class="card">
+      <h2>البرامج اللي في المتجر دلوقتي</h2>
+      <div id="list"><p class="hint">بنجهز القايمة…</p></div>
+    </div>
+
+    <!-- password -->
+    <div class="card">
+      <h2>تغيير الباسورد</h2>
+      <label for="pOld">الباسورد الحالي</label>
+      <input type="password" id="pOld" inputmode="numeric" autocomplete="off">
+      <label for="pNew">الباسورد الجديد</label>
+      <input type="password" id="pNew" inputmode="numeric" autocomplete="off">
+      <label for="pNew2">تأكيد الباسورد الجديد</label>
+      <input type="password" id="pNew2" inputmode="numeric" autocomplete="off">
+      <div class="err" id="passErr"></div>
+      <button class="btn ghost" id="passBtn">احفظ الباسورد الجديد</button>
+      <p class="hint">الباسورد بيتخزن على الموبايل ده بس. لو نسيته، امسح بيانات الموقع من المتصفح وهيرجع 12345.</p>
+    </div>
+
+  </section>
+</main>
+
+<footer>الباسورد والتوكن بيتخزنوا على الموبايل ده بس — مش على السيرفر ومش في الموقع.</footer>
+<script>
+(function(){
+'use strict';
+
+var OWNER='timor-rt-store', REPO='timor-store', BRANCH='main';
+var API='https://api.github.com';
+var SITE='https://timor-rt-store.github.io/timor-store/';
+var FILES=SITE+'apps/';
+var MAX_APK=35*1024*1024, MAX_ICON=2*1024*1024;
+var K_TOKEN='timorAdmin.token', K_PASS='timorAdmin.pass', K_OPEN='timorAdmin.open';
+var DEFAULT_PASS='12345';
+var status='جاهز';
+
+function $(id){return document.getElementById(id);}
+function show(el,on){if(el)el.classList.toggle('hidden',!on);}
+function txt(el,s){if(el)el.textContent=s;}
+function esc(s){return String(s==null?'':s);}
+
+/* ---------- password ---------- */
+function passHash(s){
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){
+      return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');
+    });
+  }
+  var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}
+  return Promise.resolve('x'+h);
+}
+function storedPass(){return localStorage.getItem(K_PASS);}
+function checkPass(entered){
+  return passHash(entered).then(function(h){
+    var s=storedPass();
+    if(s) return s===h;
+    return passHash(DEFAULT_PASS).then(function(d){return d===h;});
+  });
+}
+
+/* ---------- token + api ---------- */
+function token(){return localStorage.getItem(K_TOKEN)||'';}
+function setToken(t){localStorage.setItem(K_TOKEN,t);}
+function clearToken(){localStorage.removeItem(K_TOKEN);}
+
+function api(path,opts){
+  opts=opts||{};
+  return fetch(API+path,{
+    method:opts.method||'GET',
+    cache:'no-store',
+    headers:{
+      'Authorization':'Bearer '+token(),
+      'Accept':'application/vnd.github+json',
+      'X-GitHub-Api-Version':'2022-11-28',
+      'Content-Type':'application/json'
+    },
+    body:opts.body?JSON.stringify(opts.body):undefined
+  }).then(function(r){
+    return r.text().then(function(t){
+      var d=null;try{d=JSON.parse(t);}catch(e){}
+      return {ok:r.ok,status:r.status,data:d};
+    });
+  });
+}
+
+function errMsg(status,data){
+  var m=(data&&data.message)||'';
+  if(status===401) return 'التوكن غلط أو انتهت صلاحيته. امسحه من فوق واعمل واحد جديد بنفس الخطوات.';
+  if(status===403) return 'جيتهاب رفض العملية. اتأكد إن التوكن عنده صلاحية Contents = Read and write على ريبو timor-store.';
+  if(status===404) return 'مش لاقي الريبو timor-store. اتأكد إن التوكن متاح له الريبو ده.';
+  if(status===409) return 'حد عدّل القايمة في نفس اللحظة. دوس ارفع تاني.';
+  if(status===413||status===422){
+    if(/too large/i.test(m)) return 'الملف كبير على الرفع من الموبايل. الحد ٣٥ ميجا للبرنامج و٢ ميجا للصورة.';
+    if(/already exists/i.test(m)) return 'في ملف بنفس الاسم موجود. غيّر اسم البرنامج وجرب تاني.';
+    return 'جيتهاب رفض الملف: '+(m||'سبب غير معروف')+'.';
+  }
+  return 'حصلت مشكلة ('+status+'). اتأكد من النت وجرب تاني.';
+}
+
+/* ---------- base64 helpers ---------- */
+function b64ToUtf8(b64){
+  var bin=atob(String(b64).replace(/\s/g,''));
+  var bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function utf8ToB64(str){
+  var bytes=new TextEncoder().encode(str);
+  var out='',chunk=0x8000;
+  for(var i=0;i<bytes.length;i+=chunk){
+    out+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  }
+  return btoa(out);
+}
+function fileToB64(file){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(){
+      var s=String(fr.result),i=s.indexOf(',');
+      res(i>=0?s.slice(i+1):s);
+    };
+    fr.onerror=function(){rej(new Error('مش قادر أقرا الملف من الموبايل. جرب تاني.'));};
+    fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- token ui ---------- */
+function refreshTokenUI(){
+  var t=token();
+  show($('tokenNone'),!t);
+  show($('tokenYes'),!!t);
+  if(!t)return;
+  txt($('tokenWho'),'التوكن محفوظ على الموبايل ✓ — بنتأكد منه…');
+  api('/user').then(function(r){
+    if(r.ok&&r.data&&r.data.login){
+      txt($('tokenWho'),'التوكن محفوظ على الموبايل ✓ ('+r.data.login+')');
+    }else{
+      txt($('tokenWho'),'التوكن اللي محفوظ مش شغال ('+(r.status||'؟')+') — امسحه واعمل واحد جديد.');
+    }
+  }).catch(function(){
+    txt($('tokenWho'),'التوكن محفوظ على الموبايل ✓ — مش قادر أتأكد منه دلوقتي (النت؟).');
+  });
+}
+
+/* ---------- list ---------- */
+function renderList(doc){
+  var box=$('list');
+  box.innerHTML='';
+  var apps=(doc&&doc.apps)||[];
+  var soon=(doc&&doc.comingSoon)||[];
+  if(!apps.length&&!soon.length){
+    box.innerHTML='<p class="hint">القايمة فاضية.</p>';
+    return;
+  }
+  apps.forEach(function(a){
+    box.appendChild(row(a.name,a.status||'جاهز',a.url||''));
+  });
+  if(soon.length){
+    var h=document.createElement('p');
+    h.className='hint';h.style.margin='14px 2px 0';h.textContent='قريبًا:';
+    box.appendChild(h);
+    soon.forEach(function(a){box.appendChild(row(a.name,a.status||'قريبًا',''));});
+  }
+}
+function row(name,st,url){
+  var d=document.createElement('div');d.className='item';
+  var n=document.createElement('span');n.className='nm';n.textContent=name;
+  var t=document.createElement('span');
+  t.className='tag'+(st&&st!=='جاهز'?' dev':'');t.textContent=st||'جاهز';
+  d.appendChild(n);d.appendChild(t);
+  if(url){
+    var a=document.createElement('a');
+    a.href=url;a.textContent='افتح';a.target='_blank';a.rel='noopener';
+    d.appendChild(a);
+  }
+  return d;
+}
+function loadList(){
+  return fetch(SITE+'index.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.json();})
+    .then(renderList)
+    .catch(function(){$('list').innerHTML='<p class="hint">مش قادر أحمّل القايمة دلوقتي.</p>';});
+}
+
+/* ---------- validation ---------- */
+function today(){
+  var d=new Date();
+  return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+}
+function slugify(s){
+  return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,28);
+}
+function makeSlug(name,pkg){
+  var s=slugify(name);
+  if(!s&&pkg){var parts=pkg.split('.');s=slugify(parts[parts.length-1]);}
+  if(!s)s='app-'+Date.now().toString(36);
+  return s;
+}
+function normName(s){return String(s||'').trim().replace(/\s+/g,' ').toLowerCase();}
+
+function latin1(u8){
+  var out='',chunk=0x8000;
+  for(var i=0;i<u8.length;i+=chunk){
+    out+=String.fromCharCode.apply(null,u8.subarray(i,i+chunk));
+  }
+  return out;
+}
+function checkApk(file){
+  if(!/\.apk$/i.test(file.name)) return Promise.reject(new Error('الملف اللي اختارته مش APK. اختار ملف بينتهي بـ .apk.'));
+  if(file.size>MAX_APK) return Promise.reject(new Error('الملف '+mb(file.size)+' — أكبر من الحد ٣٥ ميجا اللي ينفع يترفع من الموبايل.'));
+  if(file.size<10*1024) return Promise.reject(new Error('الملف صغير أوي، مش ممكن يكون برنامج.'));
+  return Promise.all([
+    file.slice(0,4*1024*1024).arrayBuffer(),
+    file.slice(Math.max(0,file.size-4*1024*1024)).arrayBuffer()
+  ]).then(function(bufs){
+    var head=new Uint8Array(bufs[0]);
+    if(!(head[0]===0x50&&head[1]===0x4b)) throw new Error('الملف مش APK سليم (مش ZIP).');
+    var s=latin1(head)+latin1(new Uint8Array(bufs[1]));
+    if(s.indexOf('AndroidManifest.xml')<0) throw new Error('الملف مش APK سليم (مفيش AndroidManifest).');
+    if(s.indexOf('classes.dex')<0) throw new Error('الملف مش APK سليم (مفيش كود).');
+  });
+}
+function checkImage(file){
+  if(file.size>MAX_ICON) return Promise.reject(new Error('الصورة '+mb(file.size)+' — أكبر من ٢ ميجا. صغّرها وجرب تاني.'));
+  return file.slice(0,16).arrayBuffer().then(function(b){
+    var a=new Uint8Array(b),sig='';
+    for(var i=0;i<a.length;i++)sig+=('0'+a[i].toString(16)).slice(-2);
+    if(sig.indexOf('89504e47')===0) return 'png';
+    if(sig.indexOf('ffd8ff')===0) return 'jpg';
+    if(sig.indexOf('52494646')===0&&sig.indexOf('57454250')>0) return 'webp';
+    if(sig.indexOf('47494638')===0) return 'gif';
+    throw new Error('الصورة مش صورة سليمة. اختار PNG أو JPG.');
+  });
+}
+function mb(n){return (n/1048576).toFixed(1)+' ميجا';}
+
+/* ---------- upload ---------- */
+function putFile(path,b64,message,sha,onProg){
+  return new Promise(function(res,rej){
+    var xhr=new XMLHttpRequest();
+    xhr.open('PUT',API+'/repos/'+OWNER+'/'+REPO+'/contents/'+path);
+    xhr.setRequestHeader('Authorization','Bearer '+token());
+    xhr.setRequestHeader('Accept','application/vnd.github+json');
+    xhr.setRequestHeader('X-GitHub-Api-Version','2022-11-28');
+    xhr.setRequestHeader('Content-Type','application/json');
+    xhr.upload.onprogress=function(e){if(e.lengthComputable&&onProg)onProg(e.loaded/e.total);};
+    xhr.onload=function(){
+      var d=null;try{d=JSON.parse(xhr.responseText);}catch(e){}
+      if(xhr.status===200||xhr.status===201){res(d);}
+      else{rej(new Error(errMsg(xhr.status,d)));}
+    };
+    xhr.onerror=function(){rej(new Error('الشبكة قطعت وسط الرفع. اتأكد من النت وجرب تاني.'));};
+    var body={message:message,content:b64,branch:BRANCH};
+    if(sha)body.sha=sha;
+    xhr.send(JSON.stringify(body));
+  });
+}
+function existingSha(path){
+  return api('/repos/'+OWNER+'/'+REPO+'/contents/'+path).then(function(r){
+    return (r.ok&&r.data&&r.data.sha)?r.data.sha:null;
+  });
+}
+
+/* ---------- progress ---------- */
+function prog(p,label){
+  var bar=$('prog'),st=$('stat');
+  bar.style.display=p===null?'none':'block';
+  st.style.display=p===null?'none':'block';
+  if(p!==null){
+    bar.querySelector('i').style.width=Math.round(p*100)+'%';
+    txt(st,(label||'')+' '+Math.round(p*100)+'%');
+  }
+}
+function formErr(msg){
+  var e=$('formErr');
+  if(!msg){e.style.display='none';return;}
+  e.textContent=msg;e.style.display='block';
+}
+
+/* ---------- save ---------- */
+function save(){
+  var btn=$('saveBtn');
+  formErr('');
+  prog(null);
+  var name=$('fName').value.trim().replace(/\s+/g,' ');
+  var desc=$('fDesc').value.trim();
+  var ver=$('fVer').value.trim();
+  var code=parseInt($('fCode').value,10);
+  var pkg=$('fPkg').value.trim();
+  var change=$('fChange').value.trim();
+  var icon=$('fIcon').files[0];
+  var apk=$('fApk').files[0];
+
+  if(!token()){formErr('مسجلش توكن جيتهاب. الصقه فوق الأول.');return;}
+  if(!name){formErr('اكتب اسم البرنامج.');return;}
+  if(!desc){formErr('اكتب وصف صغير للبرنامج.');return;}
+  if(!ver){formErr('اكتب رقم الإصدار (مثال 1.0).');return;}
+  if(!code||code<1){formErr('رقم الإصدار لازم يكون 1 أو أكبر.');return;}
+  if(pkg&&!/^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$/.test(pkg)){formErr('اسم الباكدج شكله غلط. مثال صحيح: com.my.newproject');return;}
+  if(status==='جاهز'&&!apk){formErr('اختار ملف الـAPK، أو غيّر الحالة لـ«تحت التطوير».');return;}
+  if(status==='جاهز'&&!icon){formErr('اختار صورة للبرنامج.');return;}
+
+  btn.disabled=true;btn.textContent='بنرفع…';
+
+  (async function(){
+    try{
+      var me=await api('/user');
+      if(!me.ok)throw new Error(errMsg(me.status,me.data));
+
+      var iconExt=null;
+      if(icon){prog(0.05,'بنتأكد من الصورة…');iconExt=await checkImage(icon);}
+      if(apk){prog(0.1,'بنتأكد من ملف البرنامج…');await checkApk(apk);}
+
+      prog(0.15,'بنقرا القايمة…');
+      var cur=await api('/repos/'+OWNER+'/'+REPO+'/contents/index.json');
+      if(!cur.ok)throw new Error(errMsg(cur.status,cur.data));
+      var doc=JSON.parse(b64ToUtf8(cur.data.content));
+      if(!doc||!Array.isArray(doc.apps))throw new Error('شكل القايمة مش زي ما متوقع. مش هرفع عشان مبوّظش حاجة.');
+      var all=(doc.apps||[]).concat(doc.comingSoon||[]);
+      for(var i=0;i<all.length;i++){
+        if(normName(all[i].name)===normName(name))throw new Error('في برنامج بنفس الاسم في المتجر. غيّر الاسم شوية.');
+      }
+
+      var slug=makeSlug(name,pkg);
+      var iconName=icon?('icon-'+slug+'.'+iconExt):'';
+      var apkName=apk?(slug+'.apk'):'';
+
+      if(icon){
+        prog(0.2,'بنرفع الصورة…');
+        var ib=await fileToB64(icon);
+        var isha=await existingSha('apps/'+iconName);
+        await putFile('apps/'+iconName,ib,'Upload icon for '+name,isha,function(p){prog(0.2+p*0.15,'بنرفع الصورة…');});
+      }
+      if(apk){
+        var ab=await fileToB64(apk);
+        prog(0.4,'بنرفع ملف البرنامج…');
+        var asha=await existingSha('apps/'+apkName);
+        await putFile('apps/'+apkName,ab,'Upload '+name+' '+ver,asha,function(p){prog(0.4+p*0.55,'بنرفع ملف البرنامج…');});
+      }
+
+      prog(0.97,'بنحدّث القايمة…');
+      var entry={
+        name:name,
+        package:pkg||'',
+        versionName:ver,
+        versionCode:code,
+        size:apk?apk.size:0,
+        icon:icon?(FILES+iconName):'',
+        url:apk?(FILES+apkName):'',
+        desc:desc,
+        changelog:change||'',
+        updated:today(),
+        status:status
+      };
+      var msg='Add '+name+' to the store';
+      doc.apps.push(entry);
+      doc.updated=today();
+      var put=await api('/repos/'+OWNER+'/'+REPO+'/contents/index.json',{method:'PUT',
+        body:{message:msg,content:utf8ToB64(JSON.stringify(doc,null,2)),sha:cur.data.sha,branch:BRANCH}});
+      if(!put.ok){
+        var again=await api('/repos/'+OWNER+'/'+REPO+'/contents/index.json');
+        if(again.ok){
+          var d2=JSON.parse(b64ToUtf8(again.data.content));
+          d2.apps.push(entry);d2.updated=today();
+          put=await api('/repos/'+OWNER+'/'+REPO+'/contents/index.json',{method:'PUT',
+            body:{message:msg,content:utf8ToB64(JSON.stringify(d2,null,2)),sha:again.data.sha,branch:BRANCH}});
+        }
+        if(!put.ok)throw new Error(errMsg(put.status,put.data));
+      }
+
+      prog(null);
+      showResult(entry);
+      resetForm();
+      loadList();
+    }catch(err){
+      prog(null);
+      formErr(err&&err.message?err.message:'حصلت مشكلة. جرب تاني.');
+    }finally{
+      btn.disabled=false;btn.textContent='ارفع البرنامج';
+    }
+  })();
+}
+
+function showResult(e){
+  show($('formCard'),false);
+  show($('resultCard'),true);
+  var it=$('resItem');it.innerHTML='';
+  var n=document.createElement('span');n.className='nm';n.textContent=e.name;
+  var t=document.createElement('span');t.className='tag'+(e.status!=='جاهز'?' dev':'');t.textContent=e.status;
+  it.appendChild(n);it.appendChild(t);
+  var note=$('resNote');note.innerHTML='';
+  if(e.url){
+    var a=document.createElement('a');a.href=e.url;a.textContent='نزّل الملف';a.target='_blank';a.rel='noopener';
+    note.appendChild(a);note.appendChild(document.createTextNode(' · '));
+  }
+  var s=document.createElement('a');s.href=SITE;s.textContent='افتح المتجر';s.target='_blank';s.rel='noopener';
+  note.appendChild(s);
+  var p=document.createElement('p');p.className='hint';
+  p.textContent='الموقع بياخد لحد دقيقة عشان يحدّث لوحده. بعدها البرنامج هيبان في المتجر وفي التطبيق.';
+  note.appendChild(p);
+}
+function resetForm(){
+  $('fName').value='';$('fDesc').value='';$('fVer').value='1.0';$('fCode').value='1';
+  $('fPkg').value='';$('fChange').value='';
+  $('fIcon').value='';$('fApk').value='';
+  $('fIcon').classList.remove('picked');$('fApk').classList.remove('picked');
+  txt($('apkHint'),'دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٣٥ ميجا.');
+  setStatus('جاهز');
+  formErr('');
+}
+function setStatus(s){
+  status=s;
+  Array.prototype.forEach.call($('seg').children,function(b){
+    b.classList.toggle('on',b.getAttribute('data-status')===s);
+  });
+}
+
+/* ---------- wiring ---------- */
+function unlock(){
+  show($('gate'),false);
+  show($('app'),true);
+  try{sessionStorage.setItem(K_OPEN,'1');}catch(e){}
+  refreshTokenUI();
+  loadList();
+}
+$('gateBtn').addEventListener('click',function(){
+  var v=$('gatePass').value;
+  checkPass(v).then(function(ok){
+    if(ok){$('gateErr').style.display='none';unlock();}
+    else{$('gateErr').style.display='block';}
+  });
+});
+$('gatePass').addEventListener('keydown',function(e){if(e.key==='Enter')$('gateBtn').click();});
+
+$('tokenSave').addEventListener('click',function(){
+  var t=$('tokenInput').value.trim();
+  var e=$('tokenErr');e.style.display='none';
+  if(!t){e.textContent='الصق التوكن الأول.';e.style.display='block';return;}
+  if(!/^(github_pat_|ghp_)/.test(t)){e.textContent='التوكن بيبدأ بـ github_pat_. اتأكد إنك نسخته كامل.';e.style.display='block';return;}
+  setToken(t);
+  api('/user').then(function(r){
+    if(r.ok&&r.data&&r.data.login){
+      $('tokenInput').value='';
+      refreshTokenUI();loadList();
+    }else{
+      clearToken();
+      e.textContent=errMsg(r.status,r.data);e.style.display='block';
+      refreshTokenUI();
+    }
+  }).catch(function(){
+    clearToken();
+    e.textContent='مش قادر أوصل لجيتهاب. اتأكد من النت وجرب تاني.';e.style.display='block';
+    refreshTokenUI();
+  });
+});
+$('tokenClear').addEventListener('click',function(){
+  clearToken();refreshTokenUI();
+});
+$('tokenChange').addEventListener('click',function(){
+  clearToken();refreshTokenUI();
+});
+
+Array.prototype.forEach.call($('seg').children,function(b){
+  b.addEventListener('click',function(){setStatus(b.getAttribute('data-status'));});
+});
+$('fIcon').addEventListener('change',function(){
+  this.classList.toggle('picked',!!this.files[0]);
+});
+$('fApk').addEventListener('change',function(){
+  var f=this.files[0];
+  this.classList.toggle('picked',!!f);
+  txt($('apkHint'),f?('اختارت: '+f.name+' — '+mb(f.size)):'دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٣٥ ميجا.');
+});
+$('saveBtn').addEventListener('click',save);
+$('againBtn').addEventListener('click',function(){
+  show($('resultCard'),false);
+  show($('formCard'),true);
+});
+
+$('passBtn').addEventListener('click',function(){
+  var e=$('passErr');e.style.display='none';e.className='err';
+  var oldV=$('pOld').value,n1=$('pNew').value,n2=$('pNew2').value;
+  if(!n1||n1.length<4){e.textContent='الباسورد الجديد قصير أوي (٤ حروف على الأقل).';e.style.display='block';return;}
+  if(n1!==n2){e.textContent='الباسورد الجديد مش زي التأكيد.';e.style.display='block';return;}
+  checkPass(oldV).then(function(ok){
+    if(!ok){e.textContent='الباسورد الحالي غلط.';e.style.display='block';return;}
+    return passHash(n1).then(function(h){
+      localStorage.setItem(K_PASS,h);
+      $('pOld').value='';$('pNew').value='';$('pNew2').value='';
+      e.className='ok';e.textContent='تم. الباسورد الجديد شغال من دلوقتي على الموبايل ده.';
+      e.style.display='block';
+      setTimeout(function(){e.className='err';e.style.display='none';},4000);
+    });
+  });
+});
+
+if(sessionStorage.getItem(K_OPEN)==='1'){unlock();}
+})();
+</script>
+</body>
+</html>
