@@ -24,13 +24,20 @@
            background: #1b2027; border: 1px solid #3a4756; text-decoration: none; color: #fff; }
   .hero2:active { background: #232a33; }
   .hero2 .hero-dl { background: #3a4756; padding: 11px; }
+  .item { margin: 16px 0 4px; padding: 12px; border-radius: 16px;
+          background: #12161b; border: 1px solid #232a33; }
+  .shot { display: block; border-radius: 12px; overflow: hidden; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .item .hero2 { margin: 10px 0 0; }
+  .hint { margin: 8px 2px 0; font-size: 11.5px; color: #6b7583; }
   .alt { margin: 26px 2px 8px; font-size: 13px; color: #8b95a5; }
   .card { display: flex; align-items: center; gap: 10px; min-height: 62px;
           padding: 12px 14px; margin: 8px 0; border-radius: 14px;
           background: #171b21; border: 1px solid #232a33;
           text-decoration: none; color: inherit; }
   .card:active { background: #1f2530; }
-  .car { flex: 1; font-size: 16px; font-weight: 600; direction: ltr; text-align: right; }
+  .car { flex: 1; font-size: 15px; font-weight: 600; }
+  .card .car { direction: ltr; text-align: right; }
   .meta { font-size: 12px; color: #8b95a5; white-space: nowrap; }
   .dl { flex: none; padding: 9px 14px; border-radius: 10px;
         background: #2b6ef5; color: #fff; font-size: 13px; font-weight: 600; }
@@ -44,7 +51,7 @@
 <body>
 <header>
   <h1>موديلات عربيات على الأسفلت</h1>
-  <p class="sub">30 موديل 3D بصيغة GLB &mdash; دوس على التحميل ينزل الملف على طول</p>
+  <p class="sub">موديلات 3D بصيغة GLB &mdash; دوس على التحميل ينزل الملف على طول</p>
 </header>
 <main>
   <a class="hero" href="rt_garage30.glb" download="rt_garage30.glb">
@@ -58,6 +65,33 @@
     <span class="hero-meta">197,587 مثلث &middot; 10.96 ميجا &middot; ملف GLB واحد</span>
     <span class="hero-dl">تحميل</span>
   </a>
+
+  <div class="item">
+    <a class="shot" href="rt_rims15_sheet.png"><img src="rt_rims15_sheet_thumb.jpg" alt="الـ 15 جنط" loading="lazy" width="700" height="583"></a>
+    <a class="hero2" href="rt_rims15.glb" download="rt_rims15.glb">
+      <span class="hero-title">15 جنط للعربيات</span>
+      <span class="hero-meta">66,400 مثلث &middot; 5.52 ميجا &middot; ملف GLB واحد</span>
+      <span class="hero-dl">تحميل الجنوط</span>
+    </a>
+    <p class="hint">دوس على الصورة تشوف الـ 15 جنط قبل ما تنزّل</p>
+  </div>
+
+  <p class="alt">موديلات تانية:</p>
+    <a class="card" href="driver.glb" download="driver.glb">
+      <span class="car">موديل السواق (قاعد)</span>
+      <span class="meta">9,256 مثلث &middot; 0.17 ميجا</span>
+      <span class="dl">تحميل</span>
+    </a>
+    <a class="card" href="driver_split.glb" download="driver_split.glb">
+      <span class="car">السواق مقسوم: جسم + إيدين</span>
+      <span class="meta">9,256 مثلث &middot; 0.21 ميجا</span>
+      <span class="dl">تحميل</span>
+    </a>
+    <a class="card" href="rt_cockpits.glb" download="rt_cockpits.glb">
+      <span class="car">طقم الكابينة (60 قطعة)</span>
+      <span class="meta">25,680 مثلث &middot; 1.36 ميجا</span>
+      <span class="dl">تحميل</span>
+    </a>
 
   <p class="alt">أو نزّل كل عربية لوحدها:</p>
     <a class="card" href="abar_f6.glb" download="abar_f6.glb">
