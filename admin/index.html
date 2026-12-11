@@ -151,14 +151,15 @@
         <button type="button" data-status="تحت التطوير">تحت التطوير</button>
       </div>
 
+      <label for="fApk">ملف البرنامج (APK)</label>
+      <input type="file" id="fApk" class="file" accept="*/*">
+      <p class="hint" id="apkHint">دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٥٠٠ ميجا.</p>
+      <p class="hint">لو المتصفح فتح لك صور أو كاميرا، دوس على «الملفات» أو «Browse» في الشريط اللي فوق، أو من التلات نقط.</p>
+      <p class="warn hidden" id="bigWarn">الملف كبير (أكتر من ٢٠٠ ميجا). ارفعه على واي فاي وسيبه شغال — ممكن ياخد كام دقيقة. لو قفلت الصفحة الرفع هيقف.</p>
+
       <label for="fIcon">صورة البرنامج (الأيقونة)</label>
       <input type="file" id="fIcon" class="file" accept="image/*">
       <p class="hint">صورة صغيرة، أقل من ٢ ميجا (PNG أو JPG).</p>
-
-      <label for="fApk">ملف البرنامج (APK)</label>
-      <input type="file" id="fApk" class="file">
-      <p class="hint" id="apkHint">دوس على الخانة دي واختار ملف الـAPK من موبايلك. الحد ٥٠٠ ميجا.</p>
-      <p class="warn hidden" id="bigWarn">الملف كبير (أكتر من ٢٠٠ ميجا). ارفعه على واي فاي وسيبه شغال — ممكن ياخد كام دقيقة. لو قفلت الصفحة الرفع هيقف.</p>
 
       <label for="fChange">الجديد في الإصدار (اختياري)</label>
       <input type="text" id="fChange" placeholder="مثال: صلّحت الألوان وزدت زخرفات">
@@ -386,9 +387,8 @@ function latin1(u8){
   return out;
 }
 function checkApk(file){
-  if(!/\.apk$/i.test(file.name)) return Promise.reject(new Error('الملف اللي اختارته مش APK. اختار ملف بينتهي بـ .apk.'));
-  if(file.size>MAX_APK) return Promise.reject(new Error('الملف '+mb(file.size)+' — أكبر من الحد ٥٠٠ ميجا.'));
   if(file.size<10*1024) return Promise.reject(new Error('الملف صغير أوي، مش ممكن يكون برنامج.'));
+  if(file.size>MAX_APK) return Promise.reject(new Error('الملف '+mb(file.size)+' — أكبر من الحد ٥٠٠ ميجا.'));
   return Promise.all([
     file.slice(0,4*1024*1024).arrayBuffer(),
     file.slice(Math.max(0,file.size-4*1024*1024)).arrayBuffer()
