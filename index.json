@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-11",
+  "updated": "2026-12-06",
   "apps": [
     {
       "name": "زخرفة تيمور 𝐑𝐓",
@@ -85,19 +85,6 @@
       "desc": "رسومات تيمور",
       "changelog": "",
       "updated": "2026-12-06"
-    },
-    {
-      "name": "تجربة كبيرة",
-      "package": "",
-      "versionName": "1.0",
-      "versionCode": 1,
-      "size": 209715200,
-      "icon": "https://timor-rt-store.github.io/timor-store/apps/icon-app-mxik8g1m.png",
-      "url": "https://github.com/timor-rt-store/timor-store/releases/download/apps/app-mxik8g1m.apk",
-      "desc": "اختبار ملف ٢٠٠ ميجا",
-      "changelog": "",
-      "updated": "2026-12-11",
-      "status": "جاهز"
     }
   ],
   "comingSoon": [
