@@ -98,6 +98,19 @@
       "changelog": "",
       "updated": "2026-12-11",
       "status": "جاهز"
+    },
+    {
+      "name": "تجربة تحت التطوير",
+      "package": "",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "size": 0,
+      "icon": "https://timor-rt-store.github.io/timor-store/apps/icon-app-mxijs77v.png",
+      "url": "",
+      "desc": "برنامج لسه شغال عليه",
+      "changelog": "",
+      "updated": "2026-12-11",
+      "status": "تحت التطوير"
     }
   ],
   "comingSoon": [
