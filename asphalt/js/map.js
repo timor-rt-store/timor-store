@@ -60,6 +60,16 @@ export class MapSel {
     this._font(size); c.textAlign = align || 'center'; c.textBaseline = 'alphabetic';
     c.fillStyle = col; c.fillText(s, x, y);
   }
+  // نفس مقاسه بالظبط، بس لو النص أوسع من الكارت بينضغط لحد ما يدخل (خط الويب أعرض من خط أندرويد)
+  _txtFit(s, x, y, size, col, maxW){
+    const c = this.ctx;
+    let sz = size;
+    this._font(sz);
+    while(c.measureText(s).width > maxW && sz > size*0.55){ sz *= 0.94; this._font(sz); }
+    if(col === '#FFFFFF') col = '#F6E7C2';
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = col; c.fillText(s, x, y);
+  }
   _rr(l, t, r, b, rad){
     const c = this.ctx;
     c.beginPath(); c.moveTo(l+rad, t); c.arcTo(r, t, r, t+rad, rad); c.arcTo(r, b, r-rad, b, rad);
@@ -119,8 +129,8 @@ export class MapSel {
       c.strokeStyle = GOLD_M; c.lineWidth = H*0.006;
       this._rr(x, top, x+cw, bot, H*0.03); c.stroke();
 
-      this._txt(MN[m], x+cw/2, bot-H*0.085, H*0.05, GOLD_L);
-      this._txtN(MS[m], x+cw/2, bot-H*0.03, H*0.026, '#FFFFFF');
+      this._txtFit(MN[m], x+cw/2, bot-H*0.085, H*0.05, GOLD_L, cw*0.92);
+      this._txtFit(MS[m], x+cw/2, bot-H*0.03, H*0.026, '#FFFFFF', cw*0.92);
       this._txt(String(JD[m]) + ' كم', x+cw/2, bot+H*0.06, H*0.035, '#FFFFFF');
       this.btns.push({id: 10+m, l: x, t: top, r: x+cw, b: bot});
     }
