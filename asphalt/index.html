@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>عَ أسفلت</title>
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+
+<!-- ============ PASSWORD GATE ============ -->
+<div id="gate" class="screen gate">
+  <div class="gate-box">
+    <div class="brand">عَ أسفلت</div>
+    <div class="brand-sub">إصدار المتصفح</div>
+    <form id="gate-form" autocomplete="off">
+      <input id="gate-pass" type="password" inputmode="text" placeholder="كلمة السر" autocomplete="off" spellcheck="false">
+      <button type="submit">دخول</button>
+    </form>
+    <div id="gate-err" class="err"></div>
+  </div>
+</div>
+
+<!-- ============ HOME ============ -->
+<div id="home" class="screen hidden">
+  <div class="home-top">
+    <div class="brand small">عَ أسفلت</div>
+    <div class="money-pill"><span id="home-money">0</span> <span class="cur">ج.م</span></div>
+  </div>
+  <div class="home-body">
+    <button class="big-btn" id="btn-play">إبدأ اللعب</button>
+    <button class="big-btn ghost" id="btn-garage">الجراج</button>
+    <button class="big-btn ghost" id="btn-settings">إعدادات</button>
+    <div class="home-foot" id="home-foot"></div>
+  </div>
+</div>
+
+<!-- ============ GARAGE ============ -->
+<div id="garage" class="screen hidden">
+  <div class="topbar">
+    <button class="icon-btn" id="garage-back">رجوع</button>
+    <div class="topbar-title">الجراج</div>
+    <div class="money-pill"><span id="garage-money">0</span> <span class="cur">ج.م</span></div>
+  </div>
+  <div class="garage-grid" id="garage-grid"></div>
+  <div class="garage-bar">
+    <div id="garage-sel-name" class="sel-name"></div>
+    <div class="paint-row" id="paint-row"></div>
+    <div class="garage-actions">
+      <button class="act-btn" id="btn-buy">شراء</button>
+      <button class="act-btn primary" id="btn-drive-sel">سوقها</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETUP (map / time) ============ -->
+<div id="setup" class="screen hidden">
+  <div class="topbar">
+    <button class="icon-btn" id="setup-back">رجوع</button>
+    <div class="topbar-title">الطريق</div>
+    <div class="money-pill"><span id="setup-money">0</span> <span class="cur">ج.م</span></div>
+  </div>
+  <div class="setup-scroll">
+    <div class="sec-title">الخريطة</div>
+    <div class="map-grid" id="map-grid"></div>
+    <div class="sec-title">وقت اليوم</div>
+    <div class="chip-row" id="time-row"></div>
+    <div class="sec-title">الجو</div>
+    <div class="chip-row" id="weather-row"></div>
+    <div class="setup-info" id="setup-info"></div>
+  </div>
+  <div class="setup-bar"><button class="big-btn" id="btn-start-drive">إنطلق</button></div>
+</div>
+
+<!-- ============ DRIVE ============ -->
+<div id="drive" class="hidden">
+  <canvas id="view"></canvas>
+  <div id="loading" class="loading"><div class="spinner"></div><div id="loading-txt">بتحميل العربية…</div></div>
+
+  <div class="hud-top">
+    <div class="hud-pill"><span id="hud-money">0</span> ج.م</div>
+    <div class="hud-pill"><span id="hud-km">0.00</span> كم</div>
+    <div class="hud-pill" id="hud-dmg-pill">حالة العربية <span id="hud-dmg">100</span>%</div>
+    <button class="icon-btn small" id="btn-pause">︙</button>
+  </div>
+
+  <div class="radar-warn hidden" id="radar-warn">رادار — سرعة <b>120</b></div>
+  <div class="toast hidden" id="toast"></div>
+
+  <div class="gauge">
+    <svg viewBox="0 0 120 120" class="gauge-svg">
+      <circle cx="60" cy="60" r="52" class="g-bg"/>
+      <circle cx="60" cy="60" r="52" class="g-rpm" id="rpm-arc"/>
+    </svg>
+    <div class="gauge-num"><span id="hud-speed">0</span><small>كم/س</small></div>
+    <div class="gear-box"><span id="hud-gear">N</span></div>
+  </div>
+
+  <div class="pedals">
+    <button class="pedal brake" id="p-brake">فرامل</button>
+    <button class="pedal gas" id="p-gas">بنزين</button>
+  </div>
+  <div class="steer">
+    <button class="steer-btn" id="s-left">◀</button>
+    <button class="steer-btn" id="s-right">▶</button>
+  </div>
+  <div class="gear-btns">
+    <button class="gear-btn" id="g-up">+</button>
+    <button class="gear-btn" id="g-dn">−</button>
+  </div>
+  <div class="side-btns">
+    <button class="icon-btn small" id="btn-cam">📷</button>
+    <button class="icon-btn small" id="btn-auto">A</button>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<div id="rotate-hint" class="hidden">لف الموبايل بالعرض أحسن</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
