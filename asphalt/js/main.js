@@ -394,4 +394,4 @@ if(sessionStorage.getItem('asfalt_ok') === '1'){
   show('gate');
   setTimeout(()=>$('gate-pass').focus(), 300);
 }
-window.__asfalt = {state, show, startDrive, enterLandscape, updateRotate, get lockState(){return lockState;}, get drive(){return drive;}};
+window.__asfalt = {state, show, startDrive, enterLandscape, updateRotate, get lockState(){return lockState;}, get drive(){return drive;}, get work(){return workUI;}};

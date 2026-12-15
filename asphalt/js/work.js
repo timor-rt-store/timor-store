@@ -13,12 +13,28 @@ const PAL6 = ['#8E1116','#14335F','#B08420','#14512D','#9AA0A6','#2C3340'];
 const PAL6N = ['أحمر','أزرق','أصفر','أخضر','فضي','أسود'];
 const TB = ['النمرة','اللون','شد العربية'];
 
+function hsvHex(h, s2, v){
+  const i = Math.floor(h*6), f = h*6 - i;
+  const p2 = v*(1-s2), q = v*(1-f*s2), t2 = v*(1-(1-f)*s2);
+  let r, g, b;
+  switch(i % 6){
+    case 0: r=v; g=t2; b=p2; break;
+    case 1: r=q; g=v; b=p2; break;
+    case 2: r=p2; g=v; b=t2; break;
+    case 3: r=p2; g=q; b=v; break;
+    case 4: r=t2; g=p2; b=v; break;
+    default: r=v; g=p2; b=q;
+  }
+  const to = x => Math.round(x*255).toString(16).padStart(2, '0');
+  return '#' + to(r) + to(g) + to(b);
+}
+
 export class Work {
   constructor(canvas, state, acts){
     this.cv = canvas; this.ctx = canvas.getContext('2d');
     this.state = state; this.acts = acts;
     this.btns = []; this.img = null; this.atlas = null; this.ready = false;
-    this.tab = 0; this.toastS = ''; this.toastT = 0;
+    this.tab = 0; this.toastS = ''; this.toastT = 0; this.picker = false; this.pkx = 0.5; this.pky = 0.5;
     this.tintCache = {};
     Promise.all([this._load('art/garage.webp'), this._load('art/cars_atlas.webp')]).then(([g,a])=>{
       this.img = g; this.atlas = a; this.ready = true; this.resize();
@@ -72,6 +88,18 @@ export class Work {
     c.strokeStyle = stroke; c.lineWidth = Math.max(1, this.H*0.0035);
     this._rr(l, t, r, b, h*0.42); c.stroke();
     this._fit(text, (l+r)/2, (t+b)/2 + size*0.35, size, tc, 'center', (r-l)*0.88);
+    this.btns.push({id, l, t, r, b});
+  }
+  _gbtn(id, l, t, r, b, gold, text, size){
+    const c = this.ctx, h = b-t;
+    c.save();
+    if(gold){ const g = c.createLinearGradient(0, t, 0, b); g.addColorStop(0, '#F4D888'); g.addColorStop(1, '#C8963A'); c.fillStyle = g; }
+    else c.fillStyle = 'rgba(16,14,12,0.94)';
+    this._rr(l, t, r, b, h*0.32); c.fill();
+    c.strokeStyle = gold ? '#FFEBB0' : GOLD_M; c.lineWidth = Math.max(1, this.H*0.006);
+    this._rr(l, t, r, b, h*0.32); c.stroke();
+    c.restore();
+    this._fit(text, (l+r)/2, (t+b)/2 + size*0.35, size, gold ? '#2A1E08' : GOLD_M, 'center', (r-l)*0.86);
     this.btns.push({id, l, t, r, b});
   }
   _coin(cx, cy, r){
@@ -213,6 +241,7 @@ export class Work {
 
   draw(){
     if(!this.ready) return;
+    if(this.picker){ this.drawPicker(); return; }
     const c = this.ctx, W = this.W, H = this.H, i = this.idx;
     this.btns = [];
     if(this.img){
@@ -283,10 +312,90 @@ export class Work {
     if(this.toastT > 0) this._txt(this.toastS, W*0.40, H*0.45, H*0.045, '#FFD166');
   }
 
+  // drawPicker بتاعه (سطر 5165)
+  colorAt(nx, ny){
+    const hue = ((60 + 300*nx) % 360) / 360;
+    let s2, v;
+    if(ny < 0.5){ s2 = ny/0.5; v = 1; } else { s2 = 1; v = 1 - (ny - 0.5)/0.5; }
+    s2 = 0.32 + 0.68*Math.max(0, Math.min(1, s2));
+    v = 0.44 + 0.51*Math.max(0, Math.min(1, v));
+    s2 = Math.min(1, s2);
+    const i = Math.floor(hue*6), f = hue*6 - i;
+    const p2 = v*(1-s2), q = v*(1-f*s2), t2 = v*(1-(1-f)*s2);
+    let r, g, b;
+    switch(i % 6){
+      case 0: r=v; g=t2; b=p2; break;
+      case 1: r=q; g=v; b=p2; break;
+      case 2: r=p2; g=v; b=t2; break;
+      case 3: r=p2; g=q; b=v; break;
+      case 4: r=t2; g=p2; b=v; break;
+      default: r=v; g=p2; b=q;
+    }
+    return (Math.round(r*255) << 16) | (Math.round(g*255) << 8) | Math.round(b*255);
+  }
+  drawPicker(){
+    const c = this.ctx, W = this.W, H = this.H;
+    this.btns = [];
+    const g0 = c.createLinearGradient(0, 0, 0, H);
+    g0.addColorStop(0, '#2A2118'); g0.addColorStop(1, '#14100C');
+    c.fillStyle = g0; c.fillRect(0, 0, W, H);
+    const rg = c.createRadialGradient(W*0.5, H*0.28, 0, W*0.5, H*0.28, W*0.62);
+    rg.addColorStop(0, 'rgba(255,208,138,0.15)'); rg.addColorStop(1, 'rgba(255,208,138,0)');
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    this._txt('لون العربيات', W*0.5, H*0.118, H*0.068, GOLD_L);
+
+    const rl = W*0.055, rt = H*0.185, rr = W*0.615, rb = H*0.800;
+    c.save();
+    this._rr(rl, rt, rr, rb, H*0.045); c.clip();
+    const hc = c.createLinearGradient(rl, 0, rr, 0);
+    for(let k = 0; k <= 10; k++){
+      const hue = ((60 + 300*k/10) % 360)/360;
+      hc.addColorStop(k/10, hsvHex(hue, 1, 1));
+    }
+    c.fillStyle = hc; c.fillRect(rl, rt, rr-rl, rb-rt);
+    const vg = c.createLinearGradient(0, rt, 0, rb);
+    vg.addColorStop(0, '#FFFFFF'); vg.addColorStop(0.5, 'rgba(255,255,255,0)');
+    vg.addColorStop(0.5, 'rgba(0,0,0,0)'); vg.addColorStop(1, '#000000');
+    c.fillStyle = vg; c.fillRect(rl, rt, rr-rl, rb-rt);
+    c.restore();
+    c.strokeStyle = GOLD_M; c.lineWidth = Math.max(2, H*0.006);
+    this._rr(rl, rt, rr, rb, H*0.045); c.stroke();
+    const mx = rl + this.pkx*(rr-rl), my = rt + this.pky*(rb-rt);
+    const col = this.paint ? '#' + this.paint.toString(16).padStart(6, '0') : '#FFFFFF';
+    c.fillStyle = col; c.beginPath(); c.arc(mx, my, H*0.042, 0, 7); c.fill();
+    c.strokeStyle = '#15130F'; c.lineWidth = H*0.012; c.beginPath(); c.arc(mx, my, H*0.042, 0, 7); c.stroke();
+    c.strokeStyle = '#FFFFFF'; c.lineWidth = H*0.005; c.beginPath(); c.arc(mx, my, H*0.050, 0, 7); c.stroke();
+    this.btns.push({id: 'pick', l: rl, t: rt, r: rr, b: rb});
+
+    const pl = W*0.645, pr2 = W*0.945;
+    const pg = c.createLinearGradient(0, rt, 0, rb);
+    pg.addColorStop(0, '#1C1712'); pg.addColorStop(1, '#0B0906');
+    c.fillStyle = pg; this._rr(pl, rt, pr2, rb, H*0.035); c.fill();
+    c.strokeStyle = GOLD_M; c.lineWidth = Math.max(2, H*0.005);
+    this._rr(pl, rt, pr2, rb, H*0.035); c.stroke();
+    const i = this.idx;
+    const w2 = (pr2 - pl)*0.76;
+    this._shadow((pl+pr2)/2, rb - H*0.055, w2*0.9);
+    this._carSprite(i, (pl+pr2)/2, rb - H*0.055, w2);
+    this._gbtn(64, W*0.03, H*0.845, W*0.235, H*0.945, true, 'تم', H*0.045);
+    this._gbtn(63, W*0.765, H*0.845, W*0.97, H*0.945, false, 'اللون الأصلي', H*0.036);
+  }
   tap(x, y){
     for(let i = this.btns.length-1; i >= 0; i--){
       const b = this.btns[i];
-      if(x >= b.l && x <= b.r && y >= b.t && y <= b.b){ this._act(b.id); return true; }
+      if(x >= b.l && x <= b.r && y >= b.t && y <= b.b){
+        if(b.id === 'pick'){
+          this.pkx = Math.max(0, Math.min(1, (x-b.l)/(b.r-b.l)));
+          this.pky = Math.max(0, Math.min(1, (y-b.t)/(b.b-b.t)));
+          const n = this.colorAt(this.pkx, this.pky);
+          this.state.paint = this.state.paint || {};
+          this.state.paint[CARS[this.idx].id] = n;
+          this.acts('paint');
+          this.draw();
+          return true;
+        }
+        this._act(b.id); return true;
+      }
     }
     return false;
   }
@@ -319,7 +428,8 @@ export class Work {
       }
     }
     else if(id === 60){ this.acts('plate'); return; }
-    else if(id === 62){ this.acts('freecolour'); return; }
+    else if(id === 62){ this.picker = true; }
+    else if(id === 64){ this.picker = false; this.acts('paint'); }
     this.draw();
   }
 }
