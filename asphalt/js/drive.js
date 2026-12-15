@@ -21,7 +21,7 @@ export class Drive {
 
   async init(){
     const canvas = this.canvas;
-    this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+    this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance', logarithmicDepthBuffer:true});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

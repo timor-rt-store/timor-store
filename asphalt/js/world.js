@@ -189,7 +189,7 @@ export class World {
     const groundMat = new THREE.MeshLambertMaterial({color:new THREE.Color(map.ground)});
     this.ground = this._track(new THREE.Mesh(groundGeo, groundMat));
     this.ground.rotation.x = -Math.PI/2;
-    this.ground.position.y = -0.06;
+    this.ground.position.y = -0.5;
     sc.add(this.ground);
 
     // ---- الأسفلت
@@ -199,6 +199,7 @@ export class World {
     this.aTex = aTex;
     const roadGeo = new THREE.PlaneGeometry(w, 3200, 1, 1);
     const roadMat = new THREE.MeshLambertMaterial({map:aTex, color:0xffffff});
+    roadMat.polygonOffset = true; roadMat.polygonOffsetFactor = -4; roadMat.polygonOffsetUnits = -4;
     this.road = this._track(new THREE.Mesh(roadGeo, roadMat));
     this.road.rotation.x = -Math.PI/2;
     this.road.position.y = 0;
