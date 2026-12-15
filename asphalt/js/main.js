@@ -1,6 +1,6 @@
-import {CARS, MAPS, TIMES, WEATHERS, PAINTS} from './data.js';
-import {load, save} from './save.js';
-import {Drive} from './drive.js';
+import {CARS, MAPS, TIMES, WEATHERS, PAINTS} from './data.js?v=3';
+import {load, save} from './save.js?v=3';
+import {Drive} from './drive.js?v=3';
 
 const PASS_HASH = '76a4bcfe58bc8262df183590c1d2b0fcb9b9e7e9da4b07e68f53aa4071bac2ea';
 const $ = id => document.getElementById(id);

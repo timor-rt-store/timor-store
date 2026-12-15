@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {World} from './world.js';
-import {loadCar} from './models.js';
-import {CARS, MAPS} from './data.js';
+import {World} from './world.js?v=3';
+import {loadCar} from './models.js?v=3';
+import {CARS, MAPS} from './data.js?v=3';
 
 const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 const GEAR_TOP = [0.20,0.36,0.54,0.71,0.87,1.0];
