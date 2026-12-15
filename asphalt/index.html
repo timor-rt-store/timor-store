@@ -26,6 +26,22 @@
   </div>
 </div>
 
+
+<!-- ============ PLATE DIALOG ============ -->
+<div id="plate-dlg" class="hidden" style="position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(10,8,6,0.82)">
+  <div style="width:min(560px,72vw);background:linear-gradient(#2A2118,#14100C);border:3px solid #D4A84A;border-radius:22px;padding:22px 26px;font-family:system-ui,sans-serif">
+    <div style="color:#F5D98B;font-weight:700;font-size:26px;text-align:center;margin-bottom:16px">نمرة العربية</div>
+    <label style="display:block;color:#D4A84A;font-weight:700;font-size:16px;margin:10px 0 6px">الحروف</label>
+    <input id="plate-l" maxlength="8" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:2px solid #D4A84A;background:#0F0D0A;color:#F7EEDC;font-size:22px;text-align:center">
+    <label style="display:block;color:#D4A84A;font-weight:700;font-size:16px;margin:14px 0 6px">الأرقام</label>
+    <input id="plate-d" maxlength="6" inputmode="numeric" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:2px solid #D4A84A;background:#0F0D0A;color:#F7EEDC;font-size:22px;text-align:center">
+    <div style="display:flex;gap:14px;margin-top:22px">
+      <button id="plate-ok" style="flex:1;padding:14px;border-radius:14px;border:2px solid #FFEBB0;background:linear-gradient(#F4D888,#C8963A);color:#2A1E08;font-weight:700;font-size:20px;cursor:pointer">حفظ</button>
+      <button id="plate-cancel" style="flex:1;padding:14px;border-radius:14px;border:2px solid #D4A84A;background:#141210;color:#D4A84A;font-weight:700;font-size:20px;cursor:pointer">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ HOME ============ -->
 <canvas id="homeui" class="hidden"></canvas>
 <canvas id="mapui" class="hidden"></canvas>

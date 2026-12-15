@@ -59,7 +59,13 @@ function show(name){
       workUI = new Work($('workui'), state, (what)=>{
         if(what === 'back'){ show('home'); return; }
         if(what === 'music'){ toast('اختار أغنية من ملفات الجهاز'); return; }
-        if(what === 'plate'){ toast('تعديل النمرة لسه مش جاهز'); return; }
+        if(what === 'plate'){
+          $('plate-l').value = state.plateL || 'أ ب ج';
+          $('plate-d').value = state.plateD || '1234';
+          const d = $('plate-dlg');
+          d.classList.remove('hidden'); d.style.display = 'flex';
+          return;
+        }
         if(what === 'freecolour'){ toast('اللون الحر لسه مش جاهز'); return; }
         save(state);
       });
@@ -121,6 +127,16 @@ function refreshHome(){
   const best = state.best[state.map] || 0;
   $('home-foot').innerHTML = `العربية: <b>${car?car.name:'-'}</b><br>أطول مسافة على ${MAPS.find(m=>m.id===state.map).name}: <b>${best.toFixed(2)}</b> كم`;
 }
+$('plate-ok').addEventListener('click', ()=>{
+  state.plateL = $('plate-l').value.trim() || 'أ ب ج';
+  state.plateD = ($('plate-d').value || '').replace(/[^0-9]/g,'') || '1234';
+  save(state);
+  const d = $('plate-dlg'); d.classList.add('hidden'); d.style.display = 'none';
+  if(workUI) workUI.draw();
+});
+$('plate-cancel').addEventListener('click', ()=>{
+  const d = $('plate-dlg'); d.classList.add('hidden'); d.style.display = 'none';
+});
 $('btn-play').addEventListener('click', ()=>show('setup'));
 $('btn-garage').addEventListener('click', ()=>show('garage'));
 $('btn-settings').addEventListener('click', ()=>{
