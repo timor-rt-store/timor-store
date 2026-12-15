@@ -3,6 +3,7 @@ import {load, save} from './save.js?v=6';
 import {Drive} from './drive.js?v=6';
 import {Home} from './home.js?v=6';
 import {MapSel} from './map.js?v=6';
+import {Shop} from './shop.js?v=6';
 
 const PASS_HASH = '76a4bcfe58bc8262df183590c1d2b0fcb9b9e7e9da4b07e68f53aa4071bac2ea';
 const $ = id => document.getElementById(id);
@@ -30,13 +31,13 @@ $('gate-form').addEventListener('submit', async e=>{
 });
 
 /* ---------- شاشات ---------- */
-let homeUI = null, mapUI = null;
+let homeUI = null, mapUI = null, shopUI = null;
 function show(name){
-  ['gate','home','garage','setup','drive','homeui','mapui'].forEach(s=>$(s).classList.add('hidden'));
+  ['gate','home','garage','setup','drive','homeui','mapui','shopui'].forEach(s=>$(s).classList.add('hidden'));
   if(name === 'home'){
     if(!homeUI){
       homeUI = new Home($('homeui'), state, (id)=>{
-        if(id===1) show('garage');
+        if(id===1) show('shop');
         else if(id===2) show('map');
         else if(id===3) show('garage');
         else if(id===4) toast('اختار أغنية من ملفات الجهاز');
@@ -50,6 +51,23 @@ function show(name){
     $('homeui').classList.remove('hidden');
     homeUI.state = state;
     homeUI.resize();
+    return;
+  }
+  if(name === 'shop'){
+    if(!shopUI){
+      shopUI = new Shop($('shopui'), state, (what, carId)=>{
+        if(what === 'back'){ show('home'); return; }
+        if(what === 'music'){ toast('اختار أغنية من ملفات الجهاز'); return; }
+        save(state);
+      });
+      $('shopui').addEventListener('pointerdown', e=>{
+        const r = $('shopui').getBoundingClientRect();
+        shopUI.tap(e.clientX-r.left, e.clientY-r.top);
+      });
+      addEventListener('resize', ()=>shopUI && shopUI.resize());
+    }
+    $('shopui').classList.remove('hidden');
+    shopUI.state = state; shopUI.resize();
     return;
   }
   if(name === 'map'){
