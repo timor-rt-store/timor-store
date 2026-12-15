@@ -121,12 +121,18 @@ export class Work {
       const im = x.getImageData(0, 0, CW, CH), d = im.data;
       const tr = (colour >> 16) & 255, tg = (colour >> 8) & 255, tb = colour & 255;
       const mask = new Uint8Array(CW*CH);
+      let opTop = CH, opBot = -1;
+      for(let p = 0; p < CW*CH; p++){
+        const o = p*4;
+        if(d[o+3] >= 60){ const yy = Math.floor(p/CW); if(yy < opTop) opTop = yy; if(yy > opBot) opBot = yy; }
+      }
+      const oh = Math.max(1, opBot - opTop + 1);
       for(let p = 0; p < CW*CH; p++){
         const o = p*4, r = d[o], g = d[o+1], b = d[o+2], a = d[o+3];
-        if(a >= 60 && Math.min(r,g,b) > 118 && Math.max(r,g,b) - Math.min(r,g,b) < 58) mask[p] = 1;
+        if(a >= 60 && Math.min(r,g,b) > 150 && Math.max(r,g,b) - Math.min(r,g,b) < 40) mask[p] = 1;
       }
-      // كتل متصلة ٨ اتجاهات، ونشيل الصغيرة والكاوتش
       const seen = new Uint8Array(CW*CH), keep = new Uint8Array(CW*CH);
+      let body = 0;
       for(let p = 0; p < CW*CH; p++){
         if(!mask[p] || seen[p]) continue;
         const st = [p], blobs = [];
@@ -145,16 +151,19 @@ export class Work {
         let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
         for(const q of blobs){ const qx = q % CW, qy = (q - qx)/CW;
           if(qx < x0) x0 = qx; if(qx > x1) x1 = qx; if(qy < y0) y0 = qy; if(qy > y1) y1 = qy; }
-        const bw = x1-x0+1, bh = y1-y0+1;
-        if(bw <= 22 && bh <= 24 && y0 >= CH*0.60) continue;   // كاوتش
+        const bw = x1-x0+1, bh = y1-y0+1, yc = (y0+y1)/2;
+        if(bw <= 22 && bh <= 24 && ((yc - opTop)/oh) >= 0.60) continue;   // كاوتش: التلاتة مع بعض
+        body += blobs.length;
         for(const q of blobs) keep[q] = 1;
       }
-      for(let p = 0; p < CW*CH; p++){
-        if(!keep[p]) continue;
-        const o = p*4;
-        d[o]   = Math.round(d[o]   * tr/255);
-        d[o+1] = Math.round(d[o+1] * tg/255);
-        d[o+2] = Math.round(d[o+2] * tb/255);
+      if(body >= 200){
+        for(let p = 0; p < CW*CH; p++){
+          if(!keep[p]) continue;
+          const o = p*4;
+          d[o]   = Math.round(tr * d[o]   / 255);
+          d[o+1] = Math.round(tg * d[o+1] / 255);
+          d[o+2] = Math.round(tb * d[o+2] / 255);
+        }
       }
       x.putImageData(im, 0, 0);
     }
@@ -222,7 +231,7 @@ export class Work {
       this._fit(TB[k], (cl2+cr2)/2, H*0.095, H*0.036, this.tab === k ? '#2E2008' : GOLD_M, 'center', (cr2-cl2)*0.9);
       this.btns.push({id: 50+k, l: cl2, t: H*0.04, r: cr2, b: H*0.12});
     }
-    this._txt('الورشة', W*0.80, H*0.095, H*0.065, '#FFD83A');
+    this._fit('الورشة', W*0.80, H*0.095, H*0.065, '#FFD83A', 'center', W*0.13);
     this._rbtn(5, W*0.87, H*0.03, W*0.98, H*0.14, '#101010', '#FFFFFF', 'رجوع', '#FFFFFF', H*0.045);
 
     this._shadow(W*0.40, H*0.80, H*0.58);

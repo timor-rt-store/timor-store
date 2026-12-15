@@ -186,7 +186,7 @@ export class Shop {
     c.fillStyle = 'rgba(26,21,18,0.94)'; this._rr(W*0.385, H*0.03, W*0.645, H*0.13, H*0.05); c.fill();
     c.fillStyle = '#2A2016'; this._rr(W*0.39, H*0.04, W*0.64, H*0.12, H*0.04); c.fill();
     this._txtN('العربيات', W*0.515, H*0.095, H*0.045, GOLD_M);
-    this._txt('المتجر', W*0.80, H*0.095, H*0.065, '#FFD83A');
+    this._fit('المتجر', W*0.80, H*0.095, H*0.065, '#FFD83A', 'center', W*0.13);
     this._rbtn(5, W*0.87, H*0.03, W*0.98, H*0.14, '#101010', '#FFFFFF', 'رجوع', '#FFFFFF', H*0.045);
 
     // فلاتر الفئات
