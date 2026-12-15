@@ -131,4 +131,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .modal-actions button{padding:13px;border-radius:13px;font-weight:800;font-size:15px;background:#182131;border:1px solid #26313f}
 .modal-actions button.primary{background:linear-gradient(180deg,#f0b429,#d89a12);color:#241a03;border:0}
 .modal-actions button.danger{background:#2b1114;border-color:#7a2f36;color:#ffb3b3}
-#rotate-hint{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#4c5768}
+#rotate-hint{position:fixed;inset:0;z-index:80;background:#05070ae6;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;font-size:19px;font-weight:800;color:#ffd166;text-align:center}
+#rotate-hint .rot-ico{font-size:56px;animation:rot 1.6s ease-in-out infinite}
+@keyframes rot{0%,40%{transform:rotate(0)}70%,100%{transform:rotate(90deg)}}
+
+#homeui{position:fixed;inset:0;z-index:2;touch-action:none}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import {World} from './world.js?v=3';
-import {loadCar} from './models.js?v=3';
-import {CARS, MAPS} from './data.js?v=3';
+import {World} from './world.js?v=6';
+import {loadCar} from './models.js?v=6';
+import {CARS, MAPS} from './data.js?v=6';
 
 const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
 const GEAR_TOP = [0.20,0.36,0.54,0.71,0.87,1.0];
@@ -40,7 +40,7 @@ export class Drive {
       env.dispose(); pm.dispose();
     }catch(e){}
 
-    const loaded = await loadCar(this.car.id, this.opts.paint || '#f2f4f7');
+    const loaded = await loadCar(this.car.id);
     this.carObj = loaded.root;
     this.carSize = loaded.size;
     this.wheels = loaded.wheels;
@@ -71,11 +71,10 @@ export class Drive {
 
     // عربيات البوتات (نسخ من نفس الموديل بلون مختلف)
     this.traffic = [];
-    const colors = ['#b81d24','#1c4fa1','#e2b33c','#2aa7a0','#8b8f96','#5b2a86'];
     for(let i=0;i<6;i++){
       let obj;
       try{
-        const c = await loadCar(this.car.id, colors[i%colors.length]);
+        const c = await loadCar(this.car.id);
         obj = c.root;
       }catch(e){ obj = this.carObj.clone(true); }
       this.scene.add(obj);

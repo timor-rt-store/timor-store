@@ -1,6 +1,7 @@
-import {CARS, MAPS, TIMES, WEATHERS, PAINTS} from './data.js?v=3';
-import {load, save} from './save.js?v=3';
-import {Drive} from './drive.js?v=3';
+import {CARS, MAPS, TIMES, WEATHERS} from './data.js?v=6';
+import {load, save} from './save.js?v=6';
+import {Drive} from './drive.js?v=6';
+import {Home} from './home.js?v=6';
 
 const PASS_HASH = '76a4bcfe58bc8262df183590c1d2b0fcb9b9e7e9da4b07e68f53aa4071bac2ea';
 const $ = id => document.getElementById(id);
@@ -28,8 +29,28 @@ $('gate-form').addEventListener('submit', async e=>{
 });
 
 /* ---------- شاشات ---------- */
+let homeUI = null;
 function show(name){
-  ['gate','home','garage','setup','drive'].forEach(s=>$(s).classList.add('hidden'));
+  ['gate','home','garage','setup','drive','homeui'].forEach(s=>$(s).classList.add('hidden'));
+  if(name === 'home'){
+    if(!homeUI){
+      homeUI = new Home($('homeui'), state, (id)=>{
+        if(id===1) show('garage');
+        else if(id===2) show('setup');
+        else if(id===3) show('garage');
+        else if(id===4) toast('اختار أغنية من ملفات الجهاز');
+      });
+      $('homeui').addEventListener('pointerdown', e=>{
+        const r = $('homeui').getBoundingClientRect();
+        homeUI.tap(e.clientX-r.left, e.clientY-r.top);
+      });
+      addEventListener('resize', ()=>homeUI && homeUI.resize());
+    }
+    $('homeui').classList.remove('hidden');
+    homeUI.state = state;
+    homeUI.resize();
+    return;
+  }
   if(name) $(name).classList.remove('hidden');
   if(name === 'home') refreshHome();
   if(name === 'garage') buildGarage();
@@ -73,16 +94,7 @@ function buildGarage(){
   $('garage-sel-name').textContent = c.name + (owned? ' — في الجراج' : ` — ${money(c.price)} ج.م`);
   $('btn-buy').style.display = owned ? 'none' : '';
   $('btn-drive-sel').style.display = owned ? '' : 'none';
-  const row = $('paint-row'); row.innerHTML='';
-  if(owned){
-    PAINTS.forEach(p=>{
-      const b = document.createElement('div');
-      b.className = 'sw' + ((state.paint[selCar]||'#f2f4f7')===p?' sel':'');
-      b.style.background = p;
-      b.addEventListener('click', ()=>{ state.paint[selCar]=p; save(state); buildGarage(); });
-      row.appendChild(b);
-    });
-  }
+  const row = $('paint-row'); if(row){ row.innerHTML=''; row.style.display='none'; }
 }
 $('garage-back').addEventListener('click', ()=>show('home'));
 $('btn-buy').addEventListener('click', ()=>{
@@ -129,7 +141,37 @@ function buildSetup(){
   الرادار على 120 — الورشة كل 2.4 كم — الغيارات ${state.auto?'أوتوماتيك':'مانيوال'}`;
 }
 $('setup-back').addEventListener('click', ()=>show('home'));
-$('btn-start-drive').addEventListener('click', startDrive);
+$('btn-start-drive').addEventListener('click', ()=>{
+  enterLandscape();      // لازم جوه الضغطة نفسها
+  startDrive();
+});
+
+/* ---------- شاشة العرض بالعرض ---------- */
+let lockState = 'unknown';
+async function enterLandscape(){
+  try{
+    const el = document.documentElement;
+    if(!document.fullscreenElement && el.requestFullscreen){
+      await el.requestFullscreen({navigationUI:'hide'});
+    }
+  }catch(e){ lockState = 'nofs'; }
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      await screen.orientation.lock('landscape');
+      lockState = 'locked';
+    } else lockState = 'nolock';
+  }catch(e){ lockState = 'refused'; }
+  updateRotate();
+}
+function updateRotate(){
+  const el = $('rotate-hint');
+  if(!el) return;
+  const portrait = innerHeight > innerWidth;
+  const inDrive = !$('drive').classList.contains('hidden');
+  el.classList.toggle('hidden', !(portrait && inDrive));
+}
+addEventListener('resize', updateRotate);
+addEventListener('orientationchange', ()=>setTimeout(updateRotate, 250));
 
 /* ---------- السواقة ---------- */
 async function startDrive(){
@@ -140,7 +182,7 @@ async function startDrive(){
   $('loading-txt').textContent = 'بتحميل العربية والطريق…';
   const canvas = $('view');
   drive = new Drive(canvas, {
-    carId: state.selected, paint: state.paint[state.selected] || '#f2f4f7',
+    carId: state.selected,
     map: state.map, time: state.time, weather: state.weather, auto: state.auto
   }, {
     onHud: updateHud,
@@ -279,4 +321,4 @@ if(sessionStorage.getItem('asfalt_ok') === '1'){
   show('gate');
   setTimeout(()=>$('gate-pass').focus(), 300);
 }
-window.__asfalt = {state, show, startDrive, get drive(){return drive;}};
+window.__asfalt = {state, show, startDrive, enterLandscape, updateRotate, get lockState(){return lockState;}, get drive(){return drive;}};

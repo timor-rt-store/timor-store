@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>عَ أسفلت</title>
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="manifest" href="manifest.webmanifest">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
 </head>
 <body>
@@ -26,6 +27,7 @@
 </div>
 
 <!-- ============ HOME ============ -->
+<canvas id="homeui" class="hidden"></canvas>
 <div id="home" class="screen hidden">
   <div class="home-top">
     <div class="brand small">عَ أسفلت</div>
@@ -127,8 +129,8 @@
   </div>
 </div>
 
-<div id="rotate-hint" class="hidden">لف الموبايل بالعرض أحسن</div>
+<div id="rotate-hint" class="hidden"><div class="rot-ico">📱</div><div>لف الموبايل بالعرض</div></div>
 
-<script type="module" src="js/main.js?v=3"></script>
+<script type="module" src="js/main.js?v=6"></script>
 </body>
 </html>
