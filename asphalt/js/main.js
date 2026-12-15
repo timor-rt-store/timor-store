@@ -19,7 +19,8 @@ $('gate-form').addEventListener('submit', async e=>{
   if(h === PASS_HASH){
     sessionStorage.setItem('asfalt_ok','1');
     $('gate').classList.add('hidden');
-    show('home');
+    if(new URLSearchParams(location.search).get('auto')==='1') startDrive();
+    else show('home');
   } else {
     $('gate-err').textContent = 'كلمة السر غلط';
     $('gate-pass').value = '';
@@ -274,11 +275,6 @@ const qp = new URLSearchParams(location.search);
 if(sessionStorage.getItem('asfalt_ok') === '1'){
   $('gate').classList.add('hidden');
   if(qp.get('auto')==='1'){ startDrive(); } else { show('home'); }
-}
-if(qp.get('auto')==='1' && qp.get('pass')==='1'){
-  sessionStorage.setItem('asfalt_ok','1');
-  $('gate').classList.add('hidden');
-  startDrive();
 } else {
   show('gate');
   setTimeout(()=>$('gate-pass').focus(), 300);
