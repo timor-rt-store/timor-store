@@ -14,10 +14,15 @@ function cvs(w,h){ const c=document.createElement('canvas'); c.width=w; c.height
 function asphaltTexture(withLines){
   const c = cvs(256, 512), g = c.getContext('2d');
   g.fillStyle = '#0a0a0c'; g.fillRect(0,0,256,512);
-  for(let i=0;i<5200;i++){
-    const v = 12 + Math.random()*26;
-    g.fillStyle = `rgba(${v},${v},${v+3},0.55)`;
-    g.fillRect(Math.random()*256, Math.random()*512, 2, 2);
+  for(let i=0;i<16000;i++){
+    const v = 8 + Math.random()*22;
+    g.fillStyle = `rgba(${v},${v},${v+3},0.32)`;
+    g.fillRect(Math.random()*256, Math.random()*512, 1, 1);
+  }
+  for(let i=0;i<120;i++){
+    const v = 16 + Math.random()*14;
+    g.fillStyle = `rgba(${v},${v},${v+3},0.22)`;
+    g.beginPath(); g.arc(Math.random()*256, Math.random()*512, 3+Math.random()*9, 0, 7); g.fill();
   }
   if(withLines){
     g.fillStyle = '#e9eef5';

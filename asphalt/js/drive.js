@@ -63,7 +63,9 @@ export class Drive {
     // ظل بسيط تحت العربية
     const shadowTex = this._shadowTex();
     this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1,1),
-      new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false, opacity:0.55}));
+      new THREE.MeshBasicMaterial({map:shadowTex, transparent:true, depthWrite:false, opacity:0.72}));
+    this.shadow.material.polygonOffset = true; this.shadow.material.polygonOffsetFactor = -8;
+    this.shadow.renderOrder = 2;
     this.shadow.rotation.x = -Math.PI/2;
     this.scene.add(this.shadow);
 
@@ -201,7 +203,7 @@ export class Drive {
       if(/fl|fr/i.test(w.name)) w.rotation.y = -this.in.steer*0.5;
     });
     this.fill.position.set(this.x - 1.5, 3.2, this.z - 4.5);
-    this.shadow.position.set(this.x, 0.02, this.z);
+    this.shadow.position.set(this.x, 0.06, this.z);
     this.shadow.scale.set(this.carSize.x*1.5, this.carSize.z*1.15, 1);
 
     // ----- البوتات
