@@ -4,6 +4,7 @@ import {Drive} from './drive.js?v=6';
 import {Home} from './home.js?v=6';
 import {MapSel} from './map.js?v=6';
 import {Shop} from './shop.js?v=6';
+import {Work} from './work.js?v=6';
 
 const PASS_HASH = '76a4bcfe58bc8262df183590c1d2b0fcb9b9e7e9da4b07e68f53aa4071bac2ea';
 const $ = id => document.getElementById(id);
@@ -31,15 +32,15 @@ $('gate-form').addEventListener('submit', async e=>{
 });
 
 /* ---------- شاشات ---------- */
-let homeUI = null, mapUI = null, shopUI = null;
+let homeUI = null, mapUI = null, shopUI = null, workUI = null;
 function show(name){
-  ['gate','home','garage','setup','drive','homeui','mapui','shopui'].forEach(s=>$(s).classList.add('hidden'));
+  ['gate','home','garage','setup','drive','homeui','mapui','shopui','workui'].forEach(s=>$(s).classList.add('hidden'));
   if(name === 'home'){
     if(!homeUI){
       homeUI = new Home($('homeui'), state, (id)=>{
         if(id===1) show('shop');
         else if(id===2) show('map');
-        else if(id===3) show('garage');
+        else if(id===3) show('work');
         else if(id===4) toast('اختار أغنية من ملفات الجهاز');
       });
       $('homeui').addEventListener('pointerdown', e=>{
@@ -51,6 +52,25 @@ function show(name){
     $('homeui').classList.remove('hidden');
     homeUI.state = state;
     homeUI.resize();
+    return;
+  }
+  if(name === 'work'){
+    if(!workUI){
+      workUI = new Work($('workui'), state, (what)=>{
+        if(what === 'back'){ show('home'); return; }
+        if(what === 'music'){ toast('اختار أغنية من ملفات الجهاز'); return; }
+        if(what === 'plate'){ toast('تعديل النمرة لسه مش جاهز'); return; }
+        if(what === 'freecolour'){ toast('اللون الحر لسه مش جاهز'); return; }
+        save(state);
+      });
+      $('workui').addEventListener('pointerdown', e=>{
+        const r = $('workui').getBoundingClientRect();
+        workUI.tap(e.clientX-r.left, e.clientY-r.top);
+      });
+      addEventListener('resize', ()=>workUI && workUI.resize());
+    }
+    $('workui').classList.remove('hidden');
+    workUI.state = state; workUI.resize();
     return;
   }
   if(name === 'shop'){
