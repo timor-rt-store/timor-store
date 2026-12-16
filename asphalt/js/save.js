@@ -1,8 +1,8 @@
 const KEY = 'asfalt_save_v1';
 const DEFAULT = {
   money: 8000,
-  owned: ['shahin5_f'],
-  selected: 'shahin5_f',
+  owned: ['spresso6'],
+  selected: 'spresso6',
   paint: {},
   map: 'alex',
   time: 'morning',

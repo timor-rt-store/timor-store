@@ -240,9 +240,19 @@ function updateRotate(){
   const el = $('rotate-hint');
   if(!el) return;
   const portrait = innerHeight > innerWidth;
-  const inDrive = !$('drive').classList.contains('hidden');
-  el.classList.toggle('hidden', !(portrait && inDrive));
+  el.classList.toggle('hidden', !portrait);
 }
+// أول لمسة في أي حتة بتطلب العرض الكامل وقفل الاتجاه (المتصفح لازم اللمسة دي)
+let askedLandscape = false;
+document.addEventListener('pointerdown', ()=>{
+  if(askedLandscape) return;
+  askedLandscape = true;
+  if(innerHeight > innerWidth || !document.fullscreenElement) enterLandscape();
+}, true);
+$('rotate-hint').addEventListener('pointerdown', e=>{
+  e.stopPropagation();
+  if(innerHeight > innerWidth || !document.fullscreenElement) enterLandscape();
+});
 addEventListener('resize', updateRotate);
 addEventListener('orientationchange', ()=>setTimeout(updateRotate, 250));
 
@@ -394,4 +404,6 @@ if(sessionStorage.getItem('asfalt_ok') === '1'){
   show('gate');
   setTimeout(()=>$('gate-pass').focus(), 300);
 }
+updateRotate();
+setTimeout(updateRotate, 60);
 window.__asfalt = {state, show, startDrive, enterLandscape, updateRotate, get lockState(){return lockState;}, get drive(){return drive;}, get work(){return workUI;}};
