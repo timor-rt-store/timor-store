@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {SKY_T, LUM_T, FOGC_T, DHIKR, GNAME} from './data.js?v=7';
 
 export const SKIES = {
   morning:  {top:'#3d7ad0', hor:'#d6e8f8', sun:'#fff6de', sunI:2.8, hemi:1.05, fog:'#cfe0f2', amb:0.5, lamp:false, stars:0, cloud:0.9},
@@ -7,13 +8,12 @@ export const SKIES = {
   night:    {top:'#04060d', hor:'#101d33', sun:'#dfe9ff', sunI:0.4, hemi:0.28, fog:'#0b1420', amb:0.16, lamp:true,  stars:1, cloud:0.15},
 };
 
-const SIGN_TEXTS = ['اذكر الله','صلّي على النبي','سبحان الله','الحمد لله','لا إله إلا الله','الله أكبر'];
 
 function cvs(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
 
-function asphaltTexture(withLines){
+function asphaltTexture(withLines, base, line){
   const c = cvs(256, 512), g = c.getContext('2d');
-  g.fillStyle = '#0a0a0c'; g.fillRect(0,0,256,512);
+  g.fillStyle = base || '#0a0a0c'; g.fillRect(0,0,256,512);
   for(let i=0;i<16000;i++){
     const v = 8 + Math.random()*22;
     g.fillStyle = `rgba(${v},${v},${v+3},0.32)`;
@@ -25,7 +25,7 @@ function asphaltTexture(withLines){
     g.beginPath(); g.arc(Math.random()*256, Math.random()*512, 3+Math.random()*9, 0, 7); g.fill();
   }
   if(withLines){
-    g.fillStyle = '#e9eef5';
+    g.fillStyle = line || '#e9eef5';
     g.fillRect(6,0,5,512);            // خط الحد الشمال
     g.fillRect(245,0,5,512);          // خط الحد اليمين
     const lanes = [85, 170];
@@ -37,10 +37,10 @@ function asphaltTexture(withLines){
   return t;
 }
 
-function curbTexture(){
+function curbTexture(white, dark){
   const c = cvs(32, 64), g = c.getContext('2d');
-  g.fillStyle = '#f0f0f0'; g.fillRect(0,0,32,64);
-  g.fillStyle = '#111'; g.fillRect(0,0,32,32);
+  g.fillStyle = white || '#f0f0f0'; g.fillRect(0,0,32,64);
+  g.fillStyle = dark || '#111'; g.fillRect(0,0,32,32);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
@@ -51,8 +51,8 @@ function windowTexture(tint){
   g.fillStyle = tint; g.fillRect(0,0,128,256);
   for(let y=8;y<248;y+=26){
     for(let x=8;x<120;x+=22){
-      const lit = Math.random() > 0.55;
-      g.fillStyle = lit ? 'rgba(255,226,160,0.85)' : 'rgba(40,52,70,0.9)';
+      const lit = Math.random() > 0.72;
+      g.fillStyle = lit ? 'rgba(255,232,180,0.55)' : 'rgba(30,34,40,0.55)';
       g.fillRect(x,y,14,16);
     }
   }
@@ -61,13 +61,15 @@ function windowTexture(tint){
   return t;
 }
 
-function signTexture(text, bg){
-  const c = cvs(512, 160), g = c.getContext('2d');
-  g.fillStyle = bg; g.fillRect(0,0,512,160);
-  g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.strokeRect(10,10,492,140);
+function signTexture(l1, l2, bg){
+  const c = cvs(512, 220), g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0,0,512,220);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 8; g.strokeRect(10,10,492,200);
   g.fillStyle = '#ffffff'; g.textAlign='center'; g.textBaseline='middle';
-  g.font = 'bold 76px "Noto Kufi Arabic", system-ui, Tahoma, sans-serif';
-  g.fillText(text, 256, 86);
+  g.font = 'bold 62px "Noto Kufi Arabic", system-ui, Tahoma, sans-serif';
+  g.fillText(l1, 256, 74);
+  g.font = 'bold 46px "Noto Kufi Arabic", system-ui, Tahoma, sans-serif';
+  g.fillText(l2, 256, 148);
   const t = new THREE.CanvasTexture(c);
   return t;
 }
@@ -110,13 +112,18 @@ export class World {
   _build(){
     const S = this.sky, sc = this.scene, map = this.map;
     const rain = this.weather === 'rain';
-    sc.fog = new THREE.Fog(new THREE.Color(rain ? '#5a6472' : S.fog), 130, rain ? 560 : 1250);
-    sc.background = new THREE.Color(S.hor);
+    const ti = ['morning','afternoon','sunset','night'].indexOf(this.time);
+    const tk = ti < 0 ? 0 : ti;
+    const skyStops = SKY_T[tk], lumT = LUM_T[tk];
+    this.lumT = lumT;
+    // لونه الضباب عند تيمور بييجي من الوقت لما اللاعب يختار وقت (applyTime)
+    sc.fog = new THREE.Fog(new THREE.Color(rain ? '#5a6472' : FOGC_T[tk]), 130, (rain ? 560 : 1250) * (map.fogd / 1.7));
+    sc.background = new THREE.Color(skyStops[3]);
 
     // ---- إضاءة
-    this.hemi = new THREE.HemisphereLight(new THREE.Color(S.top), new THREE.Color(map.ground), S.hemi);
+    this.hemi = new THREE.HemisphereLight(new THREE.Color(skyStops[0]), new THREE.Color(map.gr[0]), S.hemi * lumT);
     sc.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(new THREE.Color(S.sun), S.sunI);
+    this.sun = new THREE.DirectionalLight(new THREE.Color(S.sun), S.sunI * lumT);
     const sunDir = this.time==='night' ? new THREE.Vector3(-0.4,0.8,-0.6)
                  : this.time==='sunset' ? new THREE.Vector3(0.9,0.16,0.35)
                  : this.time==='afternoon'? new THREE.Vector3(0.75,0.5,0.3)
@@ -131,8 +138,8 @@ export class World {
     this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
       uniforms:{
-        topColor:{value:new THREE.Color(S.top)},
-        horColor:{value:new THREE.Color(rain ? '#6a7482' : S.hor)},
+        topColor:{value:new THREE.Color(skyStops[0])},
+        horColor:{value:new THREE.Color(rain ? '#6a7482' : skyStops[3])},
         sunDir:{value:this.sunDir.clone()},
         sunColor:{value:new THREE.Color(S.sun)},
         sunPower:{value: this.time==='night' ? 400 : 900},
@@ -191,7 +198,7 @@ export class World {
 
     // ---- أرض
     const groundGeo = new THREE.PlaneGeometry(9000, 9000, 1, 1);
-    const groundMat = new THREE.MeshLambertMaterial({color:new THREE.Color(map.ground)});
+    const groundMat = new THREE.MeshLambertMaterial({color:new THREE.Color(map.gr[0])});
     this.ground = this._track(new THREE.Mesh(groundGeo, groundMat));
     this.ground.rotation.x = -Math.PI/2;
     this.ground.position.y = -0.5;
@@ -199,7 +206,7 @@ export class World {
 
     // ---- الأسفلت
     const w = map.road;
-    const aTex = asphaltTexture(map.id !== 'plaza');
+    const aTex = asphaltTexture(map.id !== 'plaza', map.gr[2], map.gr[6]);
     aTex.repeat.set(1, 200);
     this.aTex = aTex;
     const roadGeo = new THREE.PlaneGeometry(w, 3200, 1, 1);
@@ -212,7 +219,7 @@ export class World {
     this.roadLen = 3200; this.tileLen = 16;
 
     // ---- الأرصفة
-    const cTex = curbTexture();
+    const cTex = curbTexture(map.gr[6], map.gr[3]);
     this.cTex = cTex;
     const curbMat = new THREE.MeshLambertMaterial({map:cTex});
     this.curbMat = curbMat;
@@ -227,6 +234,16 @@ export class World {
 
     // ---- مكتبة أشكال مشتركة
     this._lib();
+
+    // ---- التلات أهرامات: مرة واحدة قدام اللاعب على الأفق (خريطة الصحرة)
+    if(map.scenery === 'desert'){
+      [[-430, 62, 95, 700], [30, 84, 125, 1000], [470, 50, 75, 820]].forEach(([px, hh, rr, pz])=>{
+        const p = this._track(new THREE.Mesh(this.pyrGeo, this.pyrMat));
+        p.scale.set(rr, hh, rr); p.rotation.y = Math.PI/4;
+        p.position.set(px, hh/2, pz);
+        sc.add(p); this.trio = this.trio || []; this.trio.push(p);
+      });
+    }
 
     // ---- قطع الطريق
     this.chunks = [];
@@ -268,40 +285,41 @@ export class World {
     const trunk = this._track(new THREE.CylinderGeometry(0.16,0.26,7,6));
     const leaf = this._track(new THREE.ConeGeometry(0.55,3.4,4));
     this.palmGeo = {trunk, leaf};
-    this.palmMat = new THREE.MeshLambertMaterial({color:0x6b4a2a});
-    this.leafMat = new THREE.MeshLambertMaterial({color:0x2f6b34});
+    this.palmMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.tp[0])});
+    this.leafMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.tp[1])});
     this.disposables.push(this.palmMat, this.leafMat);
 
     // شجرة
     const tgeo = this._track(new THREE.SphereGeometry(1.6, 7, 6));
     const ttr = this._track(new THREE.CylinderGeometry(0.16,0.2,2.4,5));
     this.treeGeo = {ball:tgeo, trunk:ttr};
-    this.treeMat = new THREE.MeshLambertMaterial({color:0x2c5f30});
+    this.treeMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.tp[1])});
     this.disposables.push(this.treeMat);
 
     // مباني
-    this.bldTex = [windowTexture('#2a3242'), windowTexture('#3a3630'), windowTexture('#33302c')];
+    this.bldTex = [windowTexture(this.map.bld[0]), windowTexture(this.map.bld[1])];
     this.bldTex.forEach(t=>this.disposables.push(t));
     this.bldMats = this.bldTex.map(t=>{ const m = new THREE.MeshLambertMaterial({map:t}); this.disposables.push(m); return m; });
     const bgeo = this._track(new THREE.BoxGeometry(1,1,1));
     this.bldGeo = bgeo;
 
     // بيوت طوب
-    this.houseMat = new THREE.MeshLambertMaterial({color:0x9b5a3c});
-    this.roofMat = new THREE.MeshLambertMaterial({color:0x6d3b28});
+    this.houseMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.bld[0])});
+    this.roofMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.bld[1])});
     this.disposables.push(this.houseMat, this.roofMat);
 
     // هرم
     const pyr = this._track(new THREE.ConeGeometry(1,1,4));
     this.pyrGeo = pyr;
-    this.pyrMat = new THREE.MeshLambertMaterial({color:0xcbb083});
+    this.pyrMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.gr[1])});
     this.disposables.push(this.pyrMat);
 
     // جبل
     const mtn = this._track(new THREE.ConeGeometry(1,1,7));
     this.mtnGeo = mtn;
-    this.mtnMat = new THREE.MeshLambertMaterial({color:0x8d7355});
-    this.disposables.push(this.mtnMat);
+    this.mtnMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.gr[5])});
+    this.bandMat = new THREE.MeshLambertMaterial({color:new THREE.Color(this.map.gr[4])});
+    this.disposables.push(this.mtnMat, this.bandMat);
 
     // علامة/بوابة
     const post = this._track(new THREE.BoxGeometry(0.26,7.2,0.26));
@@ -309,7 +327,11 @@ export class World {
     this.postGeo = post; this.beamGeo = beam;
     this.postMat = new THREE.MeshLambertMaterial({color:0x5a6472});
     this.disposables.push(this.postMat);
-    this.signTex = SIGN_TEXTS.map(t=>{ const tex = signTexture(t, '#0b4a2f'); this.disposables.push(tex); return tex; });
+    const SRC = (this.map.scenery === 'mountains') ? GNAME : DHIKR;
+    this.signTex = [0,1,2].map(i=>{
+      const tex = signTexture(SRC[i % 3], SRC[(i+1) % 3], '#0b4a2f');
+      this.disposables.push(tex); return tex;
+    });
     this.signMat = this.signTex.map(t=>{ const m = new THREE.MeshLambertMaterial({map:t}); this.disposables.push(m); return m; });
     const signGeo = this._track(new THREE.PlaneGeometry(7.2, 2.25));
     this.signGeo = signGeo;
@@ -337,8 +359,8 @@ export class World {
     let seed = (index*9301+49297) % 233280;
     const rnd = () => { seed = (seed*9301+49297) % 233280; return seed/233280; };
 
-    // أعمدة النور كل 48 متر
-    for(let z=0; z<this.chunkLen; z+=48){
+    // أعمدة النور كل 48 متر (خريطة ١ بس عند تيمور: LAMPS)
+    if(map.lamps) for(let z=0; z<this.chunkLen; z+=48){
       const side = ((z0+z)/48|0) % 2 === 0 ? 1 : -1;
       const g = new THREE.Group();
       const pole = new THREE.Mesh(this.lampGeo.pole, this.lampMat);
@@ -414,7 +436,7 @@ export class World {
       for(let i=0;i<7;i++){
         const s = rnd()>0.5?1:-1;
         const h = 8 + rnd()*26, wd = 8 + rnd()*12, dp = 8 + rnd()*12;
-        const b = new THREE.Mesh(this.bldGeo, this.bldMats[(rnd()*3)|0]);
+        const b = new THREE.Mesh(this.bldGeo, this.bldMats[(rnd()*2)|0]);
         b.scale.set(wd,h,dp);
         add(b, s*(w/2 + 16 + rnd()*40), h/2, rnd()*this.chunkLen);
       }
@@ -430,20 +452,14 @@ export class World {
           grp.add(l);
         }
       }
-    } else if(scenery === 'pyramids'){
-      for(let i=0;i<2;i++){
-        const s = rnd()>0.5?1:-1;
-        const h = 70 + rnd()*60, r = 80 + rnd()*60;
-        const p = new THREE.Mesh(this.pyrGeo, this.pyrMat);
-        p.scale.set(r,h,r); p.rotation.y = Math.PI/4;
-        add(p, s*(230 + rnd()*320), h/2, rnd()*this.chunkLen);
-      }
+    } else if(scenery === 'desert'){
+      // التلات أهرامات قدامك — نفس التلاتة في كل قطعة
+      // كثبان رمل مسطحة على الجانبين
       for(let i=0;i<3;i++){
         const s = rnd()>0.5?1:-1;
         const m = new THREE.Mesh(this.mtnGeo, this.pyrMat);
-        const h = 8+rnd()*10;
-        m.scale.set(10+rnd()*10,h,10+rnd()*10);
-        add(m, s*(30+rnd()*50), h/2, rnd()*this.chunkLen);
+        m.scale.set(20+rnd()*14, 2.5+rnd()*2, 20+rnd()*14);
+        add(m, s*(34+rnd()*36), m.scale.y/2, rnd()*this.chunkLen);
       }
     } else if(scenery === 'farm'){
       for(let i=0;i<8;i++){
@@ -481,9 +497,16 @@ export class World {
       for(let i=0;i<6;i++){
         const s = rnd()>0.5?1:-1;
         const h = 18+rnd()*36;
-        const m = new THREE.Mesh(this.mtnGeo, this.mtnMat);
-        m.scale.set(16+rnd()*20,h,16+rnd()*20);
-        add(m, s*(45+rnd()*120), h/2, rnd()*this.chunkLen);
+        // جبل بطبقات صخر: قمم متراكبة بلون g[5] و g[4]
+        const bx = s*(45+rnd()*120), bz = rnd()*this.chunkLen, rx = 16+rnd()*20, rz = 16+rnd()*20;
+        let y0 = 0;
+        [[1.0,0.55,this.mtnMat],[0.74,0.42,this.bandMat],[0.46,0.30,this.mtnMat]].forEach(([f,hh,mat])=>{
+          const m = new THREE.Mesh(this.mtnGeo, mat);
+          const ly = h*hh;
+          m.scale.set(rx*f, ly, rz*f);
+          add(m, bx, y0 + ly/2, bz);
+          y0 += ly*0.72;
+        });
       }
       for(let i=0;i<2;i++){
         const s = rnd()>0.5?1:-1;
@@ -543,7 +566,7 @@ export class World {
 
   dispose(){
     const sc = this.scene;
-    [this.skyMesh, this.ground, this.road, this.stars, this.moon, this.rain, ...this.curbs, ...(this.clouds||[])].forEach(o=>{ if(o) sc.remove(o); });
+    [this.skyMesh, this.ground, this.road, this.stars, this.moon, this.rain, ...this.curbs, ...(this.clouds||[]), ...(this.trio||[])].forEach(o=>{ if(o) sc.remove(o); });
     this.chunks.forEach(c=>{ sc.remove(c.group); });
     this.disposables.forEach(d=>{ if(d && d.dispose) d.dispose(); });
     sc.fog = null;

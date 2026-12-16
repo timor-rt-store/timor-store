@@ -34,18 +34,44 @@ export const CARS = [
 
 export const PAINTS = ['#f2f4f7','#111417','#8b8f96','#b81d24','#1c4fa1','#0f6b3a','#e2b33c','#5b2a86','#ff7a18','#2aa7a0'];
 
-export const MAPS = [
-  {id:'alex',    name:'طريق إسكندرية', desc:'طريق سريع وعلامات وكباري', road:12, ground:'#3d4350',
-   sky:'city', scenery:'city', sign:'الأسكندرية', kmSigns:true},
-  {id:'pyramids',name:'الصحرا والأهرامات', desc:'رمل وأهرامات بعيدة', road:12, ground:'#c9a877',
-   sky:'desert', scenery:'pyramids', sign:'الجيزة', kmSigns:false},
-  {id:'farm',    name:'الأراضي الزراعية', desc:'خضرة ونخل وبيوت طوب', road:12, ground:'#2f6b34',
-   sky:'farm', scenery:'farm', sign:'الدلتا', kmSigns:false},
-  {id:'sokhna',  name:'طريق السخنة', desc:'جبال وصحرا وعلامات', road:12, ground:'#b08d63',
-   sky:'desert', scenery:'mountains', sign:'السخنة', kmSigns:true},
-  {id:'plaza',   name:'الساحة', desc:'مكان واسع للفركسة', road:44, ground:'#2a2f38',
-   sky:'city', scenery:'plaza', sign:'الساحة', kmSigns:false},
+// ---- من بلوك تيمور (سطور 3303-3327): أسماء ووصف وأطوال وكل بالته لكل خريطة
+export const MN = ['الإسكندرية','الطريق الزراعي','الصحراء والأهرامات','طريق الجبال — السخنة','ساحة الصحاب'];
+export const MS = ['القاهرة ← إسكندرية — رصيف أبيض وأسود','زرع وعماير ونخل وشجر','صحراء — التلات أهرامات قدامك','جبال وطبقات صخر ويفط خضرا','مكان صغير للعب والهزار'];
+export const JD = [220,200,200,180,120];
+export const VF = [10,7,2.2,6,5];
+export const GR = [
+  ['#c8a868','#c0a060','#0b0b0e','#09090c','#b8a87e','#9a9488','#f4f4f0'],
+  ['#7e9a50','#748e48','#0a0b08','#080906','#b0a470','#9a9488','#f0ece0'],
+  ['#d8b878','#d0b070','#0b0a08','#090806','#c8a870','#9a9488','#f4f0e4'],
+  ['#c09a64','#b89058','#0b0a08','#090806','#b09068','#9a9488','#f2eee2'],
+  ['#9a8e82','#8e8276','#0b0a0c','#09080a','#8a8078','#9a9488','#f8f0e8'],
 ];
+export const BLD = [['#c8b088','#b8a078'],['#d8c8a8','#c4b494'],['#d0b888','#bca070'],['#c8b490','#b0a080'],['#b87a5e','#9e6448']];
+export const TP = [['#7a7040','#9a9050','#b8ae68'],['#2e6a28','#4c9048','#74b45c'],['#7a7040','#9a9050','#b8ae68'],['#6a6a48','#8a8a5a','#a8a870'],['#4a5a46','#6a7a60','#8e9a80']];
+export const FOGC = ['#e8d8b8','#dce8d8','#eedcb8','#e8dcc0','#e8d8c8'];
+export const FOGD = [1.7,1.8,1.6,1.7,1.7];
+export const LUM = [1,1,1,1,0.98];
+export const LAMPS = [true,false,false,false,false];
+export const SKY_T = [
+  ['#5fb4e8','#8fd0f2','#bee6f7','#dcf0f8','#eff8fb'],
+  ['#e08a3c','#efa85a','#f7c98a','#fbe3bc','#fdf2dc'],
+  ['#25355c','#6a4a6a','#b9603e','#ee9a5e','#fbd8a6'],
+  ['#04060f','#0a1024','#141c3a','#26304f','#3c4560'],
+];
+export const LUM_T = [1,1,0.86,0.55];
+export const FOGC_T = ['#dce8f2','#e8d2b0','#e8b98a','#2a3350'];
+export const DHIKR = ['اذكر الله','صلي على النبي','وحد الله'];
+export const GNAME = ['السخنة','الزعفرانة','الجلالة'];
+
+const SCENERY = ['city','farm','desert','mountains','plaza'];
+const IDS = ['alex','farm','pyramids','sokhna','plaza'];
+const ROADW = [12,12,12,12,44];
+
+export const MAPS = MN.map((n,i)=>({
+  id:IDS[i], name:n, desc:MS[i], jd:JD[i], vf:VF[i],
+  road:ROADW[i], ground:GR[i][0], gr:GR[i], bld:BLD[i], tp:TP[i],
+  fog:FOGC[i], fogd:FOGD[i], lum:LUM[i], lamps:LAMPS[i], scenery:SCENERY[i],
+}));
 
 export const TIMES = [
   {id:'morning',  name:'الصبح'},

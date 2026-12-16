@@ -1,10 +1,10 @@
-import {CARS, MAPS, TIMES, WEATHERS} from './data.js?v=6';
-import {load, save} from './save.js?v=6';
-import {Drive} from './drive.js?v=6';
-import {Home} from './home.js?v=6';
-import {MapSel} from './map.js?v=6';
-import {Shop} from './shop.js?v=6';
-import {Work} from './work.js?v=6';
+import {CARS, MAPS, TIMES, WEATHERS} from './data.js?v=7';
+import {load, save} from './save.js?v=7';
+import {Drive} from './drive.js?v=7';
+import {Home} from './home.js?v=7';
+import {MapSel} from './map.js?v=7';
+import {Shop} from './shop.js?v=7';
+import {Work} from './work.js?v=7';
 
 const PASS_HASH = '76a4bcfe58bc8262df183590c1d2b0fcb9b9e7e9da4b07e68f53aa4071bac2ea';
 const $ = id => document.getElementById(id);
